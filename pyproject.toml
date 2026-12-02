@@ -1,0 +1,28 @@
+[project]
+name = "magnifier"
+version = "0.1.0"
+description = "Two-stage feed-forward ultra-high-resolution 3D reconstruction."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "numpy>=1.24,<2",
+    "Pillow>=10",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vggt_omega*", "training*", "eval*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
