@@ -148,8 +148,8 @@ function initDepthLoupe() {
       c.card.className = 'loupe-card' + (meta.isOurs ? ' is-ours' : '');
       c.titleSpan.textContent = meta.label;
       c.badgeSpan.textContent = meta.badge;
-      const dispSrc = `assets/depth/${activeScene}_disp_${m}.jpg`;
-      const hdSrc = `assets/depth/${activeScene}_hd_${m}.jpg`;
+      const dispSrc = `assets/depth/${activeScene}_disp_${m}.jpg?v=20261202l1`;
+      const hdSrc = `assets/depth/${activeScene}_hd_${m}.jpg?v=20261202l1`;
       if (c.img.getAttribute('src') !== dispSrc) {
         c.img.src = dispSrc;
       }
@@ -351,7 +351,7 @@ function initWipeSlider() {
     const keys = ['rgb', 'ours', baselineMethod, 'da3'];
     const names = ['Input RGB', 'Magnifier (Ours)', METHOD_META[baselineMethod].label, 'DA3-Giant'];
     layerEls.forEach((el, i) => {
-      el.img.src = `assets/depth/${info.prefix}_${keys[i]}.jpg`;
+      el.img.src = `assets/depth/${info.prefix}_${keys[i]}.jpg?v=20261202l1`;
       labelEls[i].textContent = names[i];
     });
   }

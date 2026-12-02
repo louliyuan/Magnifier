@@ -285,12 +285,12 @@
           </thead>
           <tbody>
             <tr><td class="lalign">PatchRefiner (PR)</td><td>0.1011</td><td>1.1995</td><td>88.83%</td><td>0.0817</td><td>0.1584</td><td>92.28%</td></tr>
-            <tr><td class="lalign">π³</td><td>0.0609</td><td>0.8613</td><td>94.21%</td><td>0.0285</td><td>0.0781</td><td>98.19%</td></tr>
-            <tr><td class="lalign">Depth Anything 3 (Giant)</td><td>0.0607</td><td>0.7875</td><td>94.24%</td><td class="second">0.0283</td><td class="second">0.0556</td><td class="second">99.04%</td></tr>
-            <tr><td class="lalign">URGT</td><td>0.0777</td><td>1.0031</td><td>91.45%</td><td>0.0285</td><td>0.0609</td><td>99.02%</td></tr>
-            <tr><td class="lalign">VGGT</td><td>0.0593</td><td class="second">0.6795</td><td>94.21%</td><td>0.0364</td><td>0.0808</td><td>96.84%</td></tr>
-            <tr><td class="lalign">VGGT-Ω</td><td class="second">0.0558</td><td>0.8275</td><td class="second">95.05%</td><td>0.0370</td><td>0.1319</td><td>97.12%</td></tr>
-            <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="best">0.0245</td><td class="best">0.3496</td><td class="best">99.08%</td><td class="best">0.0138</td><td class="best">0.0330</td><td class="best">99.68%</td></tr>
+            <tr><td class="lalign">π³</td><td class="second">0.0609</td><td>0.8613</td><td>94.21%</td><td>0.0285</td><td>0.0781</td><td>98.19%</td></tr>
+            <tr><td class="lalign">Depth Anything 3 (Giant)</td><td>0.0727</td><td>0.7875</td><td>94.24%</td><td class="second">0.0283</td><td class="second">0.0556</td><td class="second">99.04%</td></tr>
+            <tr><td class="lalign">URGT</td><td>0.0776</td><td>1.0031</td><td>91.45%</td><td>0.0285</td><td>0.0609</td><td>99.02%</td></tr>
+            <tr><td class="lalign">VGGT</td><td>0.0722</td><td>0.7090</td><td>94.21%</td><td>0.0364</td><td>0.0808</td><td>96.84%</td></tr>
+            <tr><td class="lalign">VGGT-Ω</td><td>0.0659</td><td class="second">0.6275</td><td class="second">95.05%</td><td>0.0370</td><td>0.1319</td><td>97.12%</td></tr>
+            <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="best">0.0347</td><td class="best">0.4178</td><td class="best">98.37%</td><td class="best">0.0138</td><td class="best">0.0330</td><td class="best">99.68%</td></tr>
           </tbody>
         </table>
       </div>
@@ -347,18 +347,6 @@
             <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="second">76.48%</td><td class="second">97.07%</td><td class="second">58.27%</td><td class="second">95.36%</td></tr>
           </tbody>
         </table>
-      </div>
-
-      <!-- ETH3D Qualitative Grids -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-top: 24px;">
-        <div class="figure-card">
-          <img src="assets/img/eth3d_03_meadow_all_8_methods_grid.jpg?v=20261202v3" alt="ETH3D meadow depth comparison across Magnifier V3 and baselines">
-          <p class="figure-caption"><strong>ETH3D <em>meadow</em> (6K):</strong> Full-canvas depth comparison of <em>Magnifier V3</em> (30% overlapping raised-cosine tile fusion, seam error 0.04%) against baselines under official per-image affine alignment to GT (valid GT p2–p98 scale).</p>
-        </div>
-        <div class="figure-card">
-          <img src="assets/img/eth3d_03_pipes_all_8_methods_grid.jpg?v=20261202v3" alt="ETH3D pipes depth comparison across Magnifier V3 and baselines">
-          <p class="figure-caption"><strong>ETH3D <em>pipes</em> (6K):</strong> Full-canvas comparison showing seam-free <em>Magnifier V3</em> recovery of fine pipes, valves, and indoor structures.</p>
-        </div>
       </div>
     </div>
   </section>
