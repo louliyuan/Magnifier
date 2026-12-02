@@ -2,10 +2,12 @@
 
 **Magnifier: A Feed-Forward Framework for Real-World Ultra-High-Resolution 3D Reconstruction**
 
+**[Project Page](https://louliyuan.github.io/Magnifier/)** · **[GitHub Repository](https://github.com/louliyuan/Magnifier)**
+
 Official PyTorch implementation of **Magnifier**, a feed-forward framework for
 real-world ultra-high-resolution 3D reconstruction built on
 [VGGT-Ω](https://github.com/facebookresearch/vggt-omega). It implements the
-two-stage pipeline with Tile-Windowed Alternating Attention (`19G5R` TWAA):
+two-stage pipeline with Tile-Wise Alternating Attention (`19G5R` TWAA):
 Stage-1 Attention LoRA (`r=8, alpha=8`) and Stage-2 CameraHead fine-tuning
 with DenseHead frozen.
 
