@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magnifier | Ultra-High-Resolution 3D Reconstruction</title>
+  <meta name="description" content="Magnifier: A Feed-Forward Framework for Real-World Ultra-High-Resolution 3D Reconstruction with Tile-Wise Alternating Attention (TWAA).">
+  <meta property="og:title" content="Magnifier: Ultra-High-Resolution 3D Reconstruction">
+  <meta property="og:description" content="Feed-forward 3D reconstruction up to 14K and 20K resolution via Tile-Wise Alternating Attention (19G5R TWAA).">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f3d75'/%3E%3Cstop offset='1' stop-color='%23b8336a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cline x1='38' y1='38' x2='50' y2='50' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Source+Serif+Pro:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container container-wide topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">Magnifier</span> · UHR 3D</a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#depth-zoom">Depth Magnifier</a>
+      <a href="#depth-wipe">Depth Comparison</a>
+      <a href="#point-clouds">Point Maps</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="publication-title">
+        <span class="brand-serif">Magnifier</span>: A Feed-Forward Framework for Real-World Ultra-High-Resolution 3D Reconstruction
+      </h1>
+      <div class="publication-authors">
+        <span class="author-block"><a href="https://github.com/louliyuan" target="_blank" rel="noopener">Liyuan Lou</a><sup>*</sup>,</span>
+        <span class="author-block">Zhe Shen<sup>*</sup>,</span>
+        <span class="author-block">Yifei Yu,</span>
+        <span class="author-block">Xin Wang,</span>
+        <span class="author-block">Zongqian Zhan</span>
+      </div>
+      <div class="affiliation">School of Geodesy and Geomatics, Wuhan University, Wuhan 430079, China</div>
+      <div class="author-note"><sup>*</sup>Equal contribution</div>
+      <div class="publication-links">
+        <a class="pill-btn is-disabled" role="button" aria-disabled="true" tabindex="-1" title="Paper (Coming Soon)">
+          <i class="fas fa-file-pdf"></i><span>Paper</span>
+        </a>
+        <a class="pill-btn" href="https://github.com/louliyuan/Magnifier" target="_blank" rel="noopener">
+          <i class="fab fa-github"></i><span>Code</span>
+        </a>
+        <a class="pill-btn is-secondary" href="#depth-zoom">
+          <i class="fas fa-search-plus"></i><span>14K / 20K Depth Zoom</span>
+        </a>
+        <a class="pill-btn is-secondary" href="#point-clouds">
+          <i class="fas fa-cubes"></i><span>Point Maps</span>
+        </a>
+        <a class="pill-btn is-secondary" href="#bibtex">
+          <i class="fas fa-quote-right"></i><span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEASER -->
+  <section class="teaser-section">
+    <div class="container container-wide">
+      <div class="figure-card">
+        <img src="assets/img/teaser.jpg" alt="Magnifier 14K aerial imagery reconstruction teaser">
+        <p class="figure-caption">
+          <strong>Ultra-high-resolution 3D reconstruction with <em>Magnifier</em>.</strong> Given 14K ultra-high-resolution aerial imagery (center), our method predicts high-fidelity depth maps and reconstructs accurate, globally consistent 3D point maps (left). In the highlighted region of interest (yellow dashed box), we compare the predicted depth against state-of-the-art feed-forward baselines, including Depth Anything V3 and VGGT-Ω (right and bottom). While existing methods suffer from severe over-smoothing and fail to delineate individual buildings, <em>Magnifier</em> preserves sharp object boundaries, fine structural contours, and crisp geometry while maintaining seamless spatial continuity.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. INTERACTIVE SYNCHRONIZED DEPTH MAGNIFIER -->
+  <section class="section section-alt" id="depth-zoom">
+    <div class="container container-wide">
+      <h2 class="section-title">Synchronized Depth Magnifier (14K &amp; 20K)</h2>
+      <p class="section-subtitle">
+        Hover or drag across any image below to zoom synchronously across the full-resolution aerial input, <em>Magnifier</em>, and feed-forward baselines, or click a hotspot preset to inspect thin structures like tower cranes, building facades, and narrow street canyons.
+      </p>
+
+      <div class="control-bar">
+        <div class="tab-group" role="tablist" aria-label="Aerial resolution selector">
+          <button type="button" class="tab-btn is-active" data-loupe-scene="14k">Austria 14K (14,144 × 10,560)</button>
+          <button type="button" class="tab-btn" data-loupe-scene="20k">Austria 20K (20,544 × 14,016)</button>
+        </div>
+      </div>
+
+      <div class="loupe-toolbar">
+        <div class="loupe-control-group">
+          <label for="loupeZoomSlider">Magnification: <span id="loupeZoomLabel">2.8×</span></label>
+          <input id="loupeZoomSlider" class="zoom-slider" type="range" min="1.5" max="5.0" step="0.1" value="2.8">
+        </div>
+        <div class="loupe-control-group">
+          <label for="loupeSlot3">Panel 3:</label>
+          <select id="loupeSlot3" class="loupe-select">
+            <option value="vggt_omega" selected>VGGT-Ω</option>
+            <option value="pi3">π³</option>
+            <option value="vggt">VGGT</option>
+            <option value="urgt">URGT</option>
+          </select>
+          <label for="loupeSlot4">Panel 4:</label>
+          <select id="loupeSlot4" class="loupe-select">
+            <option value="da3" selected>Depth Anything 3</option>
+            <option value="vggt">VGGT</option>
+            <option value="pi3">π³</option>
+            <option value="urgt">URGT</option>
+            <option value="vggt_omega">VGGT-Ω</option>
+          </select>
+        </div>
+        <div class="loupe-control-group">
+          <span>Focus ROI:</span>
+          <div id="loupeRoiGroup" class="loupe-control-group"></div>
+        </div>
+      </div>
+
+      <div id="loupeGrid" class="loupe-grid"></div>
+    </div>
+  </section>
+
+  <!-- 2. MULTI-PANEL INTERACTIVE DEPTH WIPE -->
+  <section class="section" id="depth-wipe">
+    <div class="container container-wide">
+      <h2 class="section-title">Interactive Multi-Method Depth Comparison</h2>
+      <p class="section-subtitle">
+        Drag the vertical dividers across aligned <strong>14K and 20K full frames</strong> to directly compare depth sharpness and global scale consistency against baselines under shared magma depth scaling.
+      </p>
+
+      <div class="control-bar">
+        <div class="tab-group">
+          <button type="button" class="tab-btn is-active" data-wipe-preset="14k_disp">Austria 14K · Full Frame</button>
+          <button type="button" class="tab-btn" data-wipe-preset="20k_disp">Austria 20K · Full Frame</button>
+        </div>
+      </div>
+
+      <div class="wipe-shell">
+        <div id="wipeStage" class="wipe-stage"></div>
+        <div class="wipe-footer">
+          <span id="wipeCaption">Austria 14K · Full Frame (14,144 × 10,560)</span>
+          <div class="loupe-control-group">
+            <label for="wipeBaselineSelect">Compare lane 3:</label>
+            <select id="wipeBaselineSelect" class="loupe-select">
+              <option value="vggt_omega" selected>VGGT-Ω</option>
+              <option value="pi3">π³</option>
+              <option value="vggt">VGGT</option>
+              <option value="urgt">URGT</option>
+            </select>
+            <button type="button" id="wipeResetBtn" class="small-btn"><i class="fas fa-undo"></i> Reset Dividers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUALITATIVE POINT MAP RECONSTRUCTION COMPARISON -->
+  <section class="section section-alt" id="point-clouds">
+    <div class="container container-wide">
+      <h2 class="section-title">Qualitative 3D Point Map Comparison</h2>
+      <p class="section-subtitle">
+        Qualitative comparison of 3D point map reconstruction on the 14K Austria aerial scene against state-of-the-art feed-forward baselines.
+      </p>
+
+      <div class="figure-card">
+        <img src="assets/img/qualitative_point.jpg" alt="Qualitative comparison of 3D point map reconstruction on the 14K Austria scene">
+        <p class="figure-caption">
+          <strong>Qualitative comparison of 3D point map reconstruction on the 14K Austria scene.</strong> Compared with Depth Anything 3, VGGT, π³, and VGGT-Ω, <em>Magnifier</em> (bottom-left) reconstructs a more complete and geometrically consistent 3D point map with sharper architectural boundaries. Colored boxes highlight localized misalignment, duplicated buildings, and erroneous structures in π³ (yellow and light blue) and VGGT-Ω (red and purple), while Depth Anything 3 leaves a severe geometric void over the park and VGGT produces widespread displaced building intrusions.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ABSTRACT & KEY TAKEAWAYS -->
+  <section class="section" id="abstract">
+    <div class="container container-narrow">
+      <h2 class="section-title">Abstract</h2>
+      <div style="text-align: justify; color: var(--ink-muted); font-size: 1.01rem;">
+        <p>
+          Reconstructing accurate real-world scene geometry from images is essential in computer vision, yet ultra-high-resolution (UHR) 3D reconstruction remains challenging due to the inherent trade-off between preserving fine local detail and maintaining global consistency across multiple views. Recent feed-forward approaches can infer scene geometry from multiple images in a single forward pass. However, applying these models to UHR inputs typically requires substantial downsampling prior to feature extraction, discarding fine-scale visual cues such as sharp boundaries and thin structures that are visible only at extreme resolutions. Meanwhile, existing patch-based refinement methods remain limited to single images and do not jointly estimate camera poses and shared geometry across views.
+        </p>
+        <p>
+          To bridge this gap, we introduce <em>Magnifier</em>, a tile-wise framework for efficient and robust UHR 3D reconstruction. In our architecture, UHR images are adaptively partitioned into local tiles and processed jointly with a downsampled global view via <em>tile-wise alternating attention</em> (TWAA), enabling fine-grained structural refinement while maintaining cross-view geometric coherence. We further adapt a pretrained multi-view backbone to these tile–global interactions through parameter-efficient low-rank adaptation (LoRA) and targeted camera head fine-tuning. Extensive evaluations across high-resolution benchmarks (ETH3D, Booster, and Middlebury) and ultra-high-resolution aerial imagery demonstrate that <em>Magnifier</em> achieves state-of-the-art performance in depth and 3D point map estimation while maintaining competitive camera pose accuracy.
+        </p>
+      </div>
+
+      <h3 class="section-title" style="margin-top: 38px; font-size: 1.45rem;">Key Takeaways</h3>
+      <div class="takeaways-grid">
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">01 · Architecture</div>
+          <p class="takeaway-text"><strong>Tile-Wise Alternating Attention (19G5R TWAA)</strong> lets high-resolution local tiles interact directly with downsampled global context across views without tile-seam collapse.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">02 · Adaptation</div>
+          <p class="takeaway-text"><strong>Attention-Only LoRA ($r=8, \alpha=8$)</strong> adapts pretrained <code>qkv</code>/<code>proj</code> projections to tile–global sequences while freezing DINOv3 and DenseHead.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">03 · Two-Stage Training</div>
+          <p class="takeaway-text"><strong>Stage-2 CameraHead Fine-Tuning</strong> aligns pose estimation with tile-enriched register tokens, surpassing the VGGT-Ω backbone on Booster AUC@3°/30°.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">04 · Scalability</div>
+          <p class="takeaway-text"><strong>Single-GPU 24GB Training &amp; UHR Inference</strong> scales seamlessly from 4K–6K indoor/outdoor benchmarks up to 14K and 20K real-world aerial imagery.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. METHOD -->
+  <section class="section section-alt" id="method">
+    <div class="container container-wide">
+      <h2 class="section-title">Method Overview</h2>
+      <p class="section-subtitle">
+        <em>Magnifier</em> retains the efficiency of feed-forward multi-view Transformers while preserving full native resolution cues via adaptive tiling and two-stage parameter-efficient adaptation.
+      </p>
+
+      <div class="figure-card">
+        <img src="assets/img/architecture.png" alt="Magnifier architecture pipeline diagram">
+        <p class="figure-caption">
+          <strong>Overview of the <em>Magnifier</em> architecture.</strong> Each ultra-high-resolution input image (e.g., 14K or 20K) is adaptively partitioned into local tiles paired with a downsampled global image, both encoded by DINOv3. Combined with learnable camera and scene tokens, these representations pass through $L=24$ layers of <em>tile-wise alternating attention</em> (TWAA), alternating between per-image <em>tile-wise attention</em> and cross-view <em>global</em> (19 layers) or <em>register attention</em> (5 layers). Finally, the fine-tuned camera head and frozen dense head decode camera poses and full-resolution depth maps to reconstruct accurate 3D point maps.
+        </p>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <h3>1. Tile-Wise Partitioning</h3>
+          <p>
+            Each native UHR image $I_i$ is partitioned into $K_i$ local tiles $\{I_{ik}^t\}_{k=1}^{K_i}$ alongside a downsampled global view. A shared DINOv3 encoder embeds both into patch tokens, prepended with 1 camera token and 16 scene/register tokens $S_i \in \mathbb{R}^{17\times C}$.
+          </p>
+        </div>
+        <div class="method-card">
+          <h3>2. 19G5R TWAA Backbone</h3>
+          <p>
+            Each layer runs per-image tile–special attention $\mathcal{F}_\ell$, followed cross-view by either full <strong>Global Attention</strong> ($\ell \in \mathcal{L}_{\mathrm{global}}$, 19 layers over special, global, and tile tokens) or lightweight <strong>Register Attention</strong> ($\ell \in \mathcal{L}_{\mathrm{register}}$, 5 layers over $S_1 \ldots S_N$ only).
+          </p>
+        </div>
+        <div class="method-card">
+          <h3>3. Two-Stage Adaptation</h3>
+          <p>
+            <strong>Stage 1</strong> optimizes attention LoRA ($W = W_0 + \frac{\alpha}{r}BA$, $r=\alpha=8$) under $\mathcal{L}_{\mathrm{attn}} = 5\mathcal{L}_{\mathrm{cam}} + 5\mathcal{L}_{\mathrm{global}} + \mathcal{L}_{\mathrm{tile}}$. <strong>Stage 2</strong> freezes the backbone, LoRA, and DenseHead, fine-tuning only CameraHead with $\mathcal{L}_{\mathrm{cam}}$.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. QUANTITATIVE & ETH3D RESULTS -->
+  <section class="section" id="results">
+    <div class="container container-wide">
+      <h2 class="section-title">Quantitative Benchmark Results</h2>
+      <p class="section-subtitle">
+        Evaluated on high-resolution multi-view and stereo benchmarks (ETH3D 6K, Booster 4K, Middlebury 2014). Best results are shown in <strong>bold</strong>, second-best are <u>underlined</u>.
+      </p>
+
+      <div class="control-bar">
+        <div class="tab-group">
+          <button type="button" class="tab-btn is-active" data-table-tab="depth">Table 1 · Depth Estimation</button>
+          <button type="button" class="tab-btn" data-table-tab="point">Table 2 · 3D Point Map</button>
+          <button type="button" class="tab-btn" data-table-tab="pose">Table 3 · Camera Pose</button>
+        </div>
+      </div>
+
+      <!-- Table 1: Depth -->
+      <div class="table-card table-panel" data-table-panel="depth">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th class="lalign" rowspan="2">Method</th>
+              <th colspan="3">ETH3D (6K)</th>
+              <th colspan="3">Booster (4K)</th>
+            </tr>
+            <tr>
+              <th>AbsRel ↓</th><th>RMSE ↓</th><th>δ₁ ↑</th>
+              <th>AbsRel ↓</th><th>RMSE ↓</th><th>δ₁ ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="lalign">PatchRefiner (PR)</td><td>0.1011</td><td>1.1995</td><td>88.83%</td><td>0.0817</td><td>0.1584</td><td>92.28%</td></tr>
+            <tr><td class="lalign">π³</td><td class="second">0.0609</td><td>0.8613</td><td>94.21%</td><td>0.0285</td><td>0.0781</td><td>98.19%</td></tr>
+            <tr><td class="lalign">Depth Anything 3 (Giant)</td><td>0.0727</td><td>0.7875</td><td>94.24%</td><td class="second">0.0283</td><td class="second">0.0556</td><td class="second">99.04%</td></tr>
+            <tr><td class="lalign">URGT</td><td>0.0776</td><td>1.0031</td><td>91.45%</td><td>0.0285</td><td>0.0609</td><td>99.02%</td></tr>
+            <tr><td class="lalign">VGGT</td><td>0.0722</td><td>0.7090</td><td>94.21%</td><td>0.0364</td><td>0.0808</td><td>96.84%</td></tr>
+            <tr><td class="lalign">VGGT-Ω</td><td>0.0659</td><td class="second">0.6275</td><td class="second">95.05%</td><td>0.0370</td><td>0.1319</td><td>97.12%</td></tr>
+            <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="best">0.0347</td><td class="best">0.4178</td><td class="best">98.37%</td><td class="best">0.0138</td><td class="best">0.0330</td><td class="best">99.68%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table 2: Point Map -->
+      <div class="table-card table-panel is-hidden" data-table-panel="point">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th class="lalign" rowspan="2">Method</th>
+              <th colspan="2">ETH3D</th>
+              <th colspan="2">Booster</th>
+              <th colspan="2">Middlebury</th>
+            </tr>
+            <tr>
+              <th>Acc. ↓</th><th>Comp. ↓</th>
+              <th>Acc. ↓</th><th>Comp. ↓</th>
+              <th>Acc. ↓</th><th>Comp. ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="lalign">MASt3R</td><td>0.791</td><td>0.925</td><td>0.050</td><td>0.054</td><td>0.062</td><td>0.056</td></tr>
+            <tr><td class="lalign">MapAnything</td><td class="second">0.131</td><td class="second">0.162</td><td>0.031</td><td>0.028</td><td>0.059</td><td>0.055</td></tr>
+            <tr><td class="lalign">π³</td><td>0.152</td><td>0.185</td><td class="second">0.024</td><td class="second">0.025</td><td>0.055</td><td>0.055</td></tr>
+            <tr><td class="lalign">Depth Anything 3 (Giant)</td><td>0.230</td><td>0.189</td><td>0.027</td><td class="second">0.025</td><td class="second">0.044</td><td class="second">0.041</td></tr>
+            <tr><td class="lalign">VGGT</td><td>0.454</td><td>0.906</td><td>0.032</td><td>0.027</td><td>0.068</td><td>0.071</td></tr>
+            <tr><td class="lalign">VGGT-Ω</td><td class="best">0.130</td><td>0.168</td><td>0.031</td><td>0.040</td><td>0.049</td><td>0.042</td></tr>
+            <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="second">0.131</td><td class="best">0.161</td><td class="best">0.014</td><td class="best">0.013</td><td class="best">0.034</td><td class="best">0.029</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table 3: Camera Pose -->
+      <div class="table-card table-panel is-hidden" data-table-panel="pose">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th class="lalign" rowspan="2">Method</th>
+              <th colspan="2">ETH3D</th>
+              <th colspan="2">Booster</th>
+            </tr>
+            <tr>
+              <th>AUC@3° ↑</th><th>AUC@30° ↑</th>
+              <th>AUC@3° ↑</th><th>AUC@30° ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="lalign">MASt3R</td><td>36.11%</td><td>69.06%</td><td>52.63%</td><td>94.12%</td></tr>
+            <tr><td class="lalign">MapAnything</td><td>50.74%</td><td>91.57%</td><td>21.05%</td><td>78.77%</td></tr>
+            <tr><td class="lalign">π³</td><td>43.52%</td><td>83.09%</td><td>38.60%</td><td>91.84%</td></tr>
+            <tr><td class="lalign">Depth Anything 3 (Giant)</td><td>50.04%</td><td>92.70%</td><td class="best">73.68%</td><td class="best">97.28%</td></tr>
+            <tr><td class="lalign">VGGT</td><td>35.56%</td><td>76.72%</td><td>45.61%</td><td>92.46%</td></tr>
+            <tr><td class="lalign">VGGT-Ω</td><td class="best">82.41%</td><td class="best">97.94%</td><td>57.02%</td><td>94.21%</td></tr>
+            <tr class="ours"><td class="lalign">Magnifier (Ours)</td><td class="second">76.48%</td><td class="second">97.07%</td><td class="second">58.27%</td><td class="second">95.36%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ETH3D Qualitative Grids -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-top: 24px;">
+        <div class="figure-card">
+          <img src="assets/img/eth3d_03_meadow_all_8_methods_grid.jpg" alt="ETH3D meadow depth comparison across Magnifier V3 and baselines">
+          <p class="figure-caption"><strong>ETH3D <em>meadow</em> (6K):</strong> Full-canvas depth comparison of <em>Magnifier V3</em> against baselines under official per-image affine alignment to GT (valid GT p2–p98 scale).</p>
+        </div>
+        <div class="figure-card">
+          <img src="assets/img/eth3d_03_pipes_all_8_methods_grid.jpg" alt="ETH3D pipes depth comparison across Magnifier V3 and baselines">
+          <p class="figure-caption"><strong>ETH3D <em>pipes</em> (6K):</strong> Full-canvas comparison showing seam-free <em>Magnifier V3</em> recovery of fine pipes, valves, and indoor structures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. BIBTEX -->
+  <section class="section section-alt" id="bibtex">
+    <div class="container container-narrow">
+      <h2 class="section-title">BibTeX</h2>
+      <div class="bibtex-box">
+        <button type="button" id="copyBibBtn" class="copy-btn"><i class="fas fa-copy"></i> Copy</button>
+        <pre><code id="bibtexCode">@article{lou2026magnifier,
+  title={Magnifier: A Feed-Forward Framework for Real-World Ultra-High-Resolution 3D Reconstruction},
+  author={Lou, Liyuan and Shen, Zhe and Yu, Yifei and Wang, Xin and Zhan, Zongqian},
+  journal={arXiv preprint},
+  year={2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p style="margin: 0 0 6px;">
+      <strong>Magnifier</strong> · School of Geodesy and Geomatics, Wuhan University ·
+      <a href="https://github.com/louliyuan/Magnifier" target="_blank" rel="noopener">GitHub Repository</a>
+    </p>
+    <p style="margin: 0; font-size: 0.8rem;">
+      Interactive layout inspired by <a href="https://dreamaker-mrc.github.io/Any-Resolution-Any-Geometry/" target="_blank" rel="noopener">Any-Resolution-Any-Geometry</a> and <a href="https://vggt-omega.github.io/" target="_blank" rel="noopener">VGGT-Ω</a>.
+    </p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
