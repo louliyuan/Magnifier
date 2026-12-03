@@ -691,6 +691,46 @@ a:hover {
 }
 
 /* Method Cards & Architecture */
+.method-playback:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  min-height: 2.6rem;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.method-playback button {
+  flex-shrink: 0;
+  min-height: 36px;
+}
+
+.method-architecture {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.method-spotlight {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 150vmax rgba(255, 255, 255, 0.8);
+  transition: inset 0.32s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .method-playback:not([hidden]),
+  .method-spotlight {
+    display: none;
+  }
+}
+
 .method-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

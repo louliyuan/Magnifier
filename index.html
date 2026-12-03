@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Source+Serif+Pro:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/style.css?v=method-overview">
 </head>
 <body>
 
@@ -224,7 +224,14 @@
       </p>
 
       <div class="figure-card">
-        <img src="assets/img/architecture.png" alt="Magnifier architecture pipeline diagram">
+        <div class="method-playback" hidden>
+          <span id="method-step">Full architecture</span>
+          <button type="button" class="small-btn" id="method-replay" aria-controls="method-architecture">Replay animation</button>
+        </div>
+        <div class="method-architecture" id="method-architecture">
+          <img src="assets/img/architecture.png" width="2400" height="877" alt="Magnifier architecture pipeline diagram">
+          <span class="method-spotlight" hidden aria-hidden="true"></span>
+        </div>
         <p class="figure-caption">
           <strong>Overview of the <em>Magnifier</em> architecture.</strong> Each ultra-high-resolution input image (e.g., 14K or 20K) is adaptively partitioned into local tiles paired with a downsampled global image, both encoded by DINOv3. Combined with learnable camera and scene tokens, these representations pass through $L=24$ layers of <em>tile-wise alternating attention</em> (TWAA), alternating between per-image <em>tile-wise attention</em> and cross-view <em>global</em> (19 layers) or <em>register attention</em> (5 layers). Finally, the fine-tuned camera head and frozen dense head decode camera poses and full-resolution depth maps to reconstruct accurate 3D point maps.
         </p>
@@ -383,6 +390,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
-<script src="static/js/main.js"></script>
+<script src="static/js/main.js?v=method-overview"></script>
 </body>
 </html>

@@ -430,7 +430,77 @@ function initExtras() {
   }
 }
 
+/* 4. Method Overview */
+function initMethodOverview() {
+  const diagram = document.getElementById('method-architecture');
+  if (!diagram) return;
+
+  const spotlight = diagram.querySelector('.method-spotlight');
+  const status = document.getElementById('method-step');
+  const button = document.getElementById('method-replay');
+  const toolbar = button.closest('.method-playback');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Insets are measured against the original architecture.png, not the viewport.
+  const steps = [
+    ['Ultra-high-resolution inputs', '4% 79.7% 10% 0.5%'],
+    ['Adaptive tiling and DINOv3 encoding', '2.3% 50.1% 10% 22.9%'],
+    ['TWAA: 19 Global + 5 Register layers', '0.5% 31.6% 3% 52.1%'],
+    ['Camera poses and depth maps', '10.5% 1.1% 56.4% 68.6%'],
+    ['Reconstructed 3D point maps', '43.5% 0.8% 2.5% 70.6%'],
+  ];
+  let timer;
+  let hasPlayed = false;
+
+  function showFullDiagram() {
+    clearTimeout(timer);
+    spotlight.hidden = true;
+    status.textContent = 'Full architecture';
+    button.textContent = 'Replay animation';
+  }
+
+  function showStep(index) {
+    if (index === steps.length) {
+      showFullDiagram();
+      return;
+    }
+    const [label, inset] = steps[index];
+    status.textContent = `${index + 1} / ${steps.length} · ${label}`;
+    spotlight.style.inset = inset;
+    spotlight.hidden = false;
+    timer = setTimeout(() => showStep(index + 1), 1450);
+  }
+
+  function play() {
+    if (reducedMotion.matches) return;
+    hasPlayed = true;
+    observer?.disconnect();
+    button.textContent = 'Show full diagram';
+    showStep(0);
+  }
+
+  const observer = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.55) && !hasPlayed) play();
+    }, { threshold: 0.55 })
+    : null;
+
+  function applyMotionPreference() {
+    showFullDiagram();
+    toolbar.hidden = reducedMotion.matches;
+    observer?.disconnect();
+    if (!reducedMotion.matches && !hasPlayed) observer?.observe(diagram);
+  }
+
+  button.addEventListener('click', () => {
+    if (spotlight.hidden) play();
+    else showFullDiagram();
+  });
+  reducedMotion.addEventListener('change', applyMotionPreference);
+  applyMotionPreference();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initMethodOverview();
   initDepthLoupe();
   initWipeSlider();
   initExtras();
