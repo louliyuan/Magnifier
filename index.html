@@ -23,11 +23,11 @@
   <div class="container container-wide topbar-inner">
     <a class="brand" href="#top"><span class="brand-mark">Magnifier</span> · UHR 3D</a>
     <nav class="nav-links" aria-label="Section navigation">
+      <a href="#method">Method</a>
       <a href="#depth-zoom">Depth Magnifier</a>
       <a href="#depth-wipe">Depth Comparison</a>
       <a href="#point-clouds">Point Maps</a>
       <a href="#abstract">Abstract</a>
-      <a href="#method">Method</a>
       <a href="#results">Benchmarks</a>
       <a href="#bibtex">BibTeX</a>
     </nav>
@@ -82,140 +82,7 @@
     </div>
   </section>
 
-  <!-- 1. INTERACTIVE SYNCHRONIZED DEPTH MAGNIFIER -->
-  <section class="section section-alt" id="depth-zoom">
-    <div class="container container-wide">
-      <h2 class="section-title">Synchronized Depth Magnifier (14K &amp; 20K)</h2>
-      <p class="section-subtitle">
-        Hover or drag across any image below to zoom synchronously across the full-resolution aerial input, <em>Magnifier</em>, and feed-forward baselines, or click a hotspot preset to inspect thin structures like tower cranes, building facades, and narrow street canyons.
-      </p>
-
-      <div class="control-bar">
-        <div class="tab-group" role="tablist" aria-label="Aerial resolution selector">
-          <button type="button" class="tab-btn is-active" data-loupe-scene="14k">Austria 14K (14,144 × 10,560)</button>
-          <button type="button" class="tab-btn" data-loupe-scene="20k">Austria 20K (20,544 × 14,016)</button>
-        </div>
-      </div>
-
-      <div class="loupe-toolbar">
-        <div class="loupe-control-group">
-          <label for="loupeZoomSlider">Magnification: <span id="loupeZoomLabel">2.8×</span></label>
-          <input id="loupeZoomSlider" class="zoom-slider" type="range" min="1.5" max="5.0" step="0.1" value="2.8">
-        </div>
-        <div class="loupe-control-group">
-          <label for="loupeSlot3">Panel 3:</label>
-          <select id="loupeSlot3" class="loupe-select">
-            <option value="vggt_omega" selected>VGGT-Ω</option>
-            <option value="pi3">π³</option>
-            <option value="vggt">VGGT</option>
-            <option value="urgt">URGT</option>
-          </select>
-          <label for="loupeSlot4">Panel 4:</label>
-          <select id="loupeSlot4" class="loupe-select">
-            <option value="da3" selected>Depth Anything 3</option>
-            <option value="vggt">VGGT</option>
-            <option value="pi3">π³</option>
-            <option value="urgt">URGT</option>
-            <option value="vggt_omega">VGGT-Ω</option>
-          </select>
-        </div>
-        <div class="loupe-control-group">
-          <span>Focus ROI:</span>
-          <div id="loupeRoiGroup" class="loupe-control-group"></div>
-        </div>
-      </div>
-
-      <div id="loupeGrid" class="loupe-grid"></div>
-    </div>
-  </section>
-
-  <!-- 2. MULTI-PANEL INTERACTIVE DEPTH WIPE -->
-  <section class="section" id="depth-wipe">
-    <div class="container container-wide">
-      <h2 class="section-title">Interactive Multi-Method Depth Comparison</h2>
-      <p class="section-subtitle">
-        Drag the vertical dividers across aligned <strong>14K and 20K full frames</strong> to directly compare depth sharpness and global scale consistency against baselines under shared magma depth scaling.
-      </p>
-
-      <div class="control-bar">
-        <div class="tab-group">
-          <button type="button" class="tab-btn is-active" data-wipe-preset="14k_disp">Austria 14K · Full Frame</button>
-          <button type="button" class="tab-btn" data-wipe-preset="20k_disp">Austria 20K · Full Frame</button>
-        </div>
-      </div>
-
-      <div class="wipe-shell">
-        <div id="wipeStage" class="wipe-stage"></div>
-        <div class="wipe-footer">
-          <span id="wipeCaption">Austria 14K · Full Frame (14,144 × 10,560)</span>
-          <div class="loupe-control-group">
-            <label for="wipeBaselineSelect">Compare lane 3:</label>
-            <select id="wipeBaselineSelect" class="loupe-select">
-              <option value="vggt_omega" selected>VGGT-Ω</option>
-              <option value="pi3">π³</option>
-              <option value="vggt">VGGT</option>
-              <option value="urgt">URGT</option>
-            </select>
-            <button type="button" id="wipeResetBtn" class="small-btn"><i class="fas fa-undo"></i> Reset Dividers</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. QUALITATIVE POINT MAP RECONSTRUCTION COMPARISON -->
-  <section class="section section-alt" id="point-clouds">
-    <div class="container container-wide">
-      <h2 class="section-title">Qualitative 3D Point Map Comparison</h2>
-      <p class="section-subtitle">
-        Qualitative comparison of 3D point map reconstruction on the 14K Austria aerial scene against state-of-the-art feed-forward baselines.
-      </p>
-
-      <div class="figure-card">
-        <img src="assets/img/qualitative_point.jpg" alt="Qualitative comparison of 3D point map reconstruction on the 14K Austria scene">
-        <p class="figure-caption">
-          <strong>Qualitative comparison of 3D point map reconstruction on the 14K Austria scene.</strong> Compared with Depth Anything 3, VGGT, π³, and VGGT-Ω, <em>Magnifier</em> (bottom-left) reconstructs a more complete and geometrically consistent 3D point map with sharper architectural boundaries. Colored boxes highlight localized misalignment, duplicated buildings, and erroneous structures in π³ (yellow and light blue) and VGGT-Ω (red and purple), while Depth Anything 3 leaves a severe geometric void over the park and VGGT produces widespread displaced building intrusions.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. ABSTRACT & KEY TAKEAWAYS -->
-  <section class="section" id="abstract">
-    <div class="container container-narrow">
-      <h2 class="section-title">Abstract</h2>
-      <div style="text-align: justify; color: var(--ink-muted); font-size: 1.01rem;">
-        <p>
-          Reconstructing accurate real-world scene geometry from images is essential in computer vision, yet ultra-high-resolution (UHR) 3D reconstruction remains challenging due to the inherent trade-off between preserving fine local detail and maintaining global consistency across multiple views. Recent feed-forward approaches can infer scene geometry from multiple images in a single forward pass. However, applying these models to UHR inputs typically requires substantial downsampling prior to feature extraction, discarding fine-scale visual cues such as sharp boundaries and thin structures that are visible only at extreme resolutions. Meanwhile, existing patch-based refinement methods remain limited to single images and do not jointly estimate camera poses and shared geometry across views.
-        </p>
-        <p>
-          To bridge this gap, we introduce <em>Magnifier</em>, a tile-wise framework for efficient and robust UHR 3D reconstruction. In our architecture, UHR images are adaptively partitioned into local tiles and processed jointly with a downsampled global view via <em>tile-wise alternating attention</em> (TWAA), enabling fine-grained structural refinement while maintaining cross-view geometric coherence. We further adapt a pretrained multi-view backbone to these tile–global interactions through parameter-efficient low-rank adaptation (LoRA) and targeted camera head fine-tuning. Extensive evaluations across high-resolution benchmarks (ETH3D, Booster, and Middlebury) and ultra-high-resolution aerial imagery demonstrate that <em>Magnifier</em> achieves state-of-the-art performance in depth and 3D point map estimation while maintaining competitive camera pose accuracy.
-        </p>
-      </div>
-
-      <h3 class="section-title" style="margin-top: 38px; font-size: 1.45rem;">Key Takeaways</h3>
-      <div class="takeaways-grid">
-        <div class="takeaway-card">
-          <div class="takeaway-kicker">01 · Architecture</div>
-          <p class="takeaway-text"><strong>Tile-Wise Alternating Attention (19G5R TWAA)</strong> lets high-resolution local tiles interact directly with downsampled global context across views without tile-seam collapse.</p>
-        </div>
-        <div class="takeaway-card">
-          <div class="takeaway-kicker">02 · Adaptation</div>
-          <p class="takeaway-text"><strong>Attention-Only LoRA ($r=8, \alpha=8$)</strong> adapts pretrained <code>qkv</code>/<code>proj</code> projections to tile–global sequences while freezing DINOv3 and DenseHead.</p>
-        </div>
-        <div class="takeaway-card">
-          <div class="takeaway-kicker">03 · Two-Stage Training</div>
-          <p class="takeaway-text"><strong>Stage-2 CameraHead Fine-Tuning</strong> aligns pose estimation with tile-enriched register tokens, surpassing the VGGT-Ω backbone on Booster AUC@3°/30°.</p>
-        </div>
-        <div class="takeaway-card">
-          <div class="takeaway-kicker">04 · Scalability</div>
-          <p class="takeaway-text"><strong>Single-GPU 24GB Training &amp; UHR Inference</strong> scales seamlessly from 4K–6K indoor/outdoor benchmarks up to 14K and 20K real-world aerial imagery.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. METHOD -->
+  <!-- 1. METHOD OVERVIEW -->
   <section class="section section-alt" id="method">
     <div class="container container-wide">
       <h2 class="section-title">Method Overview</h2>
@@ -696,6 +563,139 @@
           <p>
             <strong>Stage 1</strong> optimizes attention LoRA ($W = W_0 + \frac{\alpha}{r}BA$, $r=\alpha=8$) under $\mathcal{L}_{\mathrm{attn}} = 5\mathcal{L}_{\mathrm{cam}} + 5\mathcal{L}_{\mathrm{global}} + \mathcal{L}_{\mathrm{tile}}$. <strong>Stage 2</strong> freezes the backbone, LoRA, and DenseHead, fine-tuning only CameraHead with $\mathcal{L}_{\mathrm{cam}}$.
           </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE SYNCHRONIZED DEPTH MAGNIFIER -->
+  <section class="section" id="depth-zoom">
+    <div class="container container-wide">
+      <h2 class="section-title">Synchronized Depth Magnifier (14K &amp; 20K)</h2>
+      <p class="section-subtitle">
+        Hover or drag across any image below to zoom synchronously across the full-resolution aerial input, <em>Magnifier</em>, and feed-forward baselines, or click a hotspot preset to inspect thin structures like tower cranes, building facades, and narrow street canyons.
+      </p>
+
+      <div class="control-bar">
+        <div class="tab-group" role="tablist" aria-label="Aerial resolution selector">
+          <button type="button" class="tab-btn is-active" data-loupe-scene="14k">Austria 14K (14,144 × 10,560)</button>
+          <button type="button" class="tab-btn" data-loupe-scene="20k">Austria 20K (20,544 × 14,016)</button>
+        </div>
+      </div>
+
+      <div class="loupe-toolbar">
+        <div class="loupe-control-group">
+          <label for="loupeZoomSlider">Magnification: <span id="loupeZoomLabel">2.8×</span></label>
+          <input id="loupeZoomSlider" class="zoom-slider" type="range" min="1.5" max="5.0" step="0.1" value="2.8">
+        </div>
+        <div class="loupe-control-group">
+          <label for="loupeSlot3">Panel 3:</label>
+          <select id="loupeSlot3" class="loupe-select">
+            <option value="vggt_omega" selected>VGGT-Ω</option>
+            <option value="pi3">π³</option>
+            <option value="vggt">VGGT</option>
+            <option value="urgt">URGT</option>
+          </select>
+          <label for="loupeSlot4">Panel 4:</label>
+          <select id="loupeSlot4" class="loupe-select">
+            <option value="da3" selected>Depth Anything 3</option>
+            <option value="vggt">VGGT</option>
+            <option value="pi3">π³</option>
+            <option value="urgt">URGT</option>
+            <option value="vggt_omega">VGGT-Ω</option>
+          </select>
+        </div>
+        <div class="loupe-control-group">
+          <span>Focus ROI:</span>
+          <div id="loupeRoiGroup" class="loupe-control-group"></div>
+        </div>
+      </div>
+
+      <div id="loupeGrid" class="loupe-grid"></div>
+    </div>
+  </section>
+
+  <!-- 3. MULTI-PANEL INTERACTIVE DEPTH WIPE -->
+  <section class="section section-alt" id="depth-wipe">
+    <div class="container container-wide">
+      <h2 class="section-title">Interactive Multi-Method Depth Comparison</h2>
+      <p class="section-subtitle">
+        Drag the vertical dividers across aligned <strong>14K and 20K full frames</strong> to directly compare depth sharpness and global scale consistency against baselines under shared magma depth scaling.
+      </p>
+
+      <div class="control-bar">
+        <div class="tab-group">
+          <button type="button" class="tab-btn is-active" data-wipe-preset="14k_disp">Austria 14K · Full Frame</button>
+          <button type="button" class="tab-btn" data-wipe-preset="20k_disp">Austria 20K · Full Frame</button>
+        </div>
+      </div>
+
+      <div class="wipe-shell">
+        <div id="wipeStage" class="wipe-stage"></div>
+        <div class="wipe-footer">
+          <span id="wipeCaption">Austria 14K · Full Frame (14,144 × 10,560)</span>
+          <div class="loupe-control-group">
+            <label for="wipeBaselineSelect">Compare lane 3:</label>
+            <select id="wipeBaselineSelect" class="loupe-select">
+              <option value="vggt_omega" selected>VGGT-Ω</option>
+              <option value="pi3">π³</option>
+              <option value="vggt">VGGT</option>
+              <option value="urgt">URGT</option>
+            </select>
+            <button type="button" id="wipeResetBtn" class="small-btn"><i class="fas fa-undo"></i> Reset Dividers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. QUALITATIVE POINT MAP RECONSTRUCTION COMPARISON -->
+  <section class="section" id="point-clouds">
+    <div class="container container-wide">
+      <h2 class="section-title">Qualitative 3D Point Map Comparison</h2>
+      <p class="section-subtitle">
+        Qualitative comparison of 3D point map reconstruction on the 14K Austria aerial scene against state-of-the-art feed-forward baselines.
+      </p>
+
+      <div class="figure-card">
+        <img src="assets/img/qualitative_point.jpg" alt="Qualitative comparison of 3D point map reconstruction on the 14K Austria scene">
+        <p class="figure-caption">
+          <strong>Qualitative comparison of 3D point map reconstruction on the 14K Austria scene.</strong> Compared with Depth Anything 3, VGGT, π³, and VGGT-Ω, <em>Magnifier</em> (bottom-left) reconstructs a more complete and geometrically consistent 3D point map with sharper architectural boundaries. Colored boxes highlight localized misalignment, duplicated buildings, and erroneous structures in π³ (yellow and light blue) and VGGT-Ω (red and purple), while Depth Anything 3 leaves a severe geometric void over the park and VGGT produces widespread displaced building intrusions.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ABSTRACT & KEY TAKEAWAYS -->
+  <section class="section section-alt" id="abstract">
+    <div class="container container-narrow">
+      <h2 class="section-title">Abstract</h2>
+      <div style="text-align: justify; color: var(--ink-muted); font-size: 1.01rem;">
+        <p>
+          Reconstructing accurate real-world scene geometry from images is essential in computer vision, yet ultra-high-resolution (UHR) 3D reconstruction remains challenging due to the inherent trade-off between preserving fine local detail and maintaining global consistency across multiple views. Recent feed-forward approaches can infer scene geometry from multiple images in a single forward pass. However, applying these models to UHR inputs typically requires substantial downsampling prior to feature extraction, discarding fine-scale visual cues such as sharp boundaries and thin structures that are visible only at extreme resolutions. Meanwhile, existing patch-based refinement methods remain limited to single images and do not jointly estimate camera poses and shared geometry across views.
+        </p>
+        <p>
+          To bridge this gap, we introduce <em>Magnifier</em>, a tile-wise framework for efficient and robust UHR 3D reconstruction. In our architecture, UHR images are adaptively partitioned into local tiles and processed jointly with a downsampled global view via <em>tile-wise alternating attention</em> (TWAA), enabling fine-grained structural refinement while maintaining cross-view geometric coherence. We further adapt a pretrained multi-view backbone to these tile–global interactions through parameter-efficient low-rank adaptation (LoRA) and targeted camera head fine-tuning. Extensive evaluations across high-resolution benchmarks (ETH3D, Booster, and Middlebury) and ultra-high-resolution aerial imagery demonstrate that <em>Magnifier</em> achieves state-of-the-art performance in depth and 3D point map estimation while maintaining competitive camera pose accuracy.
+        </p>
+      </div>
+
+      <h3 class="section-title" style="margin-top: 38px; font-size: 1.45rem;">Key Takeaways</h3>
+      <div class="takeaways-grid">
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">01 · Architecture</div>
+          <p class="takeaway-text"><strong>Tile-Wise Alternating Attention (19G5R TWAA)</strong> lets high-resolution local tiles interact directly with downsampled global context across views without tile-seam collapse.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">02 · Adaptation</div>
+          <p class="takeaway-text"><strong>Attention-Only LoRA ($r=8, \alpha=8$)</strong> adapts pretrained <code>qkv</code>/<code>proj</code> projections to tile–global sequences while freezing DINOv3 and DenseHead.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">03 · Two-Stage Training</div>
+          <p class="takeaway-text"><strong>Stage-2 CameraHead Fine-Tuning</strong> aligns pose estimation with tile-enriched register tokens, surpassing the VGGT-Ω backbone on Booster AUC@3°/30°.</p>
+        </div>
+        <div class="takeaway-card">
+          <div class="takeaway-kicker">04 · Scalability</div>
+          <p class="takeaway-text"><strong>Single-GPU 24GB Training &amp; UHR Inference</strong> scales seamlessly from 4K–6K indoor/outdoor benchmarks up to 14K and 20K real-world aerial imagery.</p>
         </div>
       </div>
     </div>
