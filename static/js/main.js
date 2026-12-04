@@ -430,78 +430,662 @@ function initExtras() {
   }
 }
 
-/* 4. Method Overview */
-function initMethodOverview() {
-  const diagram = document.getElementById('method-architecture');
-  if (!diagram) return;
+function initMethodStudio() {
+  const studio = document.getElementById('methodStudio');
+  const staticFig = document.getElementById('methodStaticFigure');
+  if (!studio) return;
 
-  const spotlight = diagram.querySelector('.method-spotlight');
-  const status = document.getElementById('method-step');
-  const button = document.getElementById('method-replay');
-  const toolbar = button.closest('.method-playback');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // Insets are measured against the original architecture.png, not the viewport.
-  const steps = [
-    ['Ultra-high-resolution inputs', '4% 79.7% 10% 0.5%'],
-    ['Adaptive tiling and DINOv3 encoding', '2.3% 50.1% 10% 22.9%'],
-    ['TWAA: 19 Global + 5 Register layers', '0.5% 31.6% 3% 52.1%'],
-    ['Camera poses and depth maps', '10.5% 1.1% 56.4% 68.6%'],
-    ['Reconstructed 3D point maps', '43.5% 0.8% 2.5% 70.6%'],
+  const viewBtns = Array.from(document.querySelectorAll('[data-method-view]'));
+  const playBtn = document.getElementById('msPlayBtn');
+  const stagePills = Array.from(document.querySelectorAll('[data-ms-stage]'));
+  const trainBtns = Array.from(document.querySelectorAll('[data-ms-train]'));
+  const svgStages = Array.from(document.querySelectorAll('.ms-stage.ms-clickable'));
+  const methodCards = Array.from(document.querySelectorAll('.method-card[data-method-card]'));
+
+  const tileGrid1 = document.getElementById('msTileGrid1');
+  const tileGrid2 = document.getElementById('msTileGrid2');
+  const scan1 = document.getElementById('msScan1');
+  const scan2 = document.getElementById('msScan2');
+  const layerDotsWrap = document.getElementById('msLayerDots');
+  const layerCaption = document.getElementById('msLayerCaption');
+  const crossTitle = document.getElementById('msCrossTitle');
+  const inspTag = document.getElementById('msInspTag');
+  const inspText = document.getElementById('msInspText');
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REGISTER_LAYERS = new Set([2, 6, 9, 14, 20]); // 0-indexed out of L=24 -> layers 3,7,10,15,21
+  const TOTAL_LAYERS = 24;
+  const TOUR_SEQUENCE = ['all', '1', '2', '3', '4', '5'];
+
+  let currentView = 'interactive';
+  let currentStage = 'all';
+  let currentTrain = 'infer';
+  let currentLayer = 0;
+  let isPlaying = !prefersReducedMotion;
+  let tourIndex = 0;
+  let lastLayerTick = 0;
+  let lastStageTick = 0;
+  let lastScanTick = 0;
+
+  // Tile scanner grids (7x5 on 14K, 8x6 on 20K)
+  const GRID_SPECS = [
+    { el: tileGrid1, scan: scan1, x: 202, y: 54, w: 120, h: 86, cols: 7, rows: 5, idx: 0, cx: 202, cy: 54 },
+    { el: tileGrid2, scan: scan2, x: 202, y: 246, w: 120, h: 86, cols: 8, rows: 6, idx: 11, cx: 202, cy: 246 }
   ];
-  let timer;
-  let hasPlayed = false;
 
-  function showFullDiagram() {
-    clearTimeout(timer);
-    spotlight.hidden = true;
-    status.textContent = 'Full architecture';
-    button.textContent = 'Replay animation';
-  }
-
-  function showStep(index) {
-    if (index === steps.length) {
-      showFullDiagram();
-      return;
+  function createSvgEl(tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
     }
-    const [label, inset] = steps[index];
-    status.textContent = `${index + 1} / ${steps.length} · ${label}`;
-    spotlight.style.inset = inset;
-    spotlight.hidden = false;
-    timer = setTimeout(() => showStep(index + 1), 1450);
+    return el;
   }
 
-  function play() {
-    if (reducedMotion.matches) return;
-    hasPlayed = true;
-    observer?.disconnect();
-    button.textContent = 'Show full diagram';
-    showStep(0);
+  function buildTileGrids() {
+    GRID_SPECS.forEach((spec) => {
+      if (!spec.el) return;
+      spec.el.innerHTML = '';
+      const cw = spec.w / spec.cols;
+      const ch = spec.h / spec.rows;
+      for (let c = 1; c < spec.cols; c++) {
+        const vx = (spec.x + c * cw).toFixed(2);
+        spec.el.appendChild(createSvgEl('line', { x1: vx, y1: spec.y, x2: vx, y2: spec.y + spec.h }));
+      }
+      for (let r = 1; r < spec.rows; r++) {
+        const hy = (spec.y + r * ch).toFixed(2);
+        spec.el.appendChild(createSvgEl('line', { x1: spec.x, y1: hy, x2: spec.x + spec.w, y2: hy }));
+      }
+    });
   }
 
-  const observer = 'IntersectionObserver' in window
-    ? new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.55) && !hasPlayed) play();
-    }, { threshold: 0.55 })
-    : null;
+  const layerDotNodes = [];
+  function buildLayerDots() {
+    if (!layerDotsWrap) return;
+    layerDotsWrap.innerHTML = '';
+    layerDotNodes.length = 0;
 
-  function applyMotionPreference() {
-    showFullDiagram();
-    toolbar.hidden = reducedMotion.matches;
-    observer?.disconnect();
-    if (!reducedMotion.matches && !hasPlayed) observer?.observe(diagram);
+    const startX = 594;
+    const step = 10.5;
+    const baseY = 401;
+
+    for (let i = 0; i < TOTAL_LAYERS; i++) {
+      const isReg = REGISTER_LAYERS.has(i);
+      const g = createSvgEl('g', {
+        class: `ms-layer-dot ${isReg ? 'is-reg' : 'is-global'}`,
+        'data-layer-idx': i,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `Layer ${i + 1}: ${isReg ? 'Register Attention (5R)' : 'Global Attention (19G)'}`
+      });
+
+      const h = isReg ? 17 : 12.5;
+      const y = isReg ? baseY : baseY + 2.25;
+      const rect = createSvgEl('rect', {
+        x: (startX + i * step).toFixed(1),
+        y: y.toFixed(1),
+        width: '8.2',
+        height: String(h),
+        rx: '2.4',
+        fill: isReg ? '#a855f7' : '#93c5fd',
+        stroke: isReg ? '#6b21a8' : '#3b82f6',
+        'stroke-width': '0.9'
+      });
+
+      const title = createSvgEl('title', {});
+      title.textContent = `Layer ${String(i + 1).padStart(2, '0')}/24 · ${isReg ? 'Register Attn (5R)' : 'Global Attn (19G)'}`;
+      g.appendChild(title);
+      g.appendChild(rect);
+
+      if (isReg || i === 0 || i === TOTAL_LAYERS - 1) {
+        const lbl = createSvgEl('text', {
+          x: (startX + i * step + 4.1).toFixed(1),
+          y: '435',
+          'text-anchor': 'middle',
+          fill: isReg ? '#6b21a8' : '#64748b',
+          'font-size': '7.2',
+          'font-weight': isReg ? '800' : '600',
+          'font-family': 'var(--font-mono)'
+        });
+        lbl.textContent = isReg ? `R` : String(i + 1);
+        g.appendChild(lbl);
+      }
+
+      const activateLayer = (e) => {
+        e.stopPropagation();
+        pauseTour();
+        setLayer(i);
+        if (currentStage !== '4' && currentStage !== 'all') {
+          setStage('4');
+        }
+      };
+      g.addEventListener('click', activateLayer);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateLayer(e);
+        }
+      });
+
+      layerDotsWrap.appendChild(g);
+      layerDotNodes.push({ g, rect, isReg });
+    }
   }
 
-  button.addEventListener('click', () => {
-    if (spotlight.hidden) play();
-    else showFullDiagram();
+  const INSPECTOR_COPY = {
+    all: {
+      infer: {
+        tag: 'PIPELINE OVERVIEW',
+        html: '<strong>Feed-Forward UHR 3D Reconstruction:</strong> Multi-view 14K/20K imagery splits into adaptive local tiles paired with downsampled global views, exchanging fine local detail and cross-view geometry through <strong>19 Global + 5 Register</strong> TWAA layers.'
+      },
+      stage1: {
+        tag: 'STAGE 1 · ATTENTION LoRA',
+        html: '<strong>Attention-Only Adaptation (Stage 1):</strong> Freezes DINOv3 &amp; DenseHead and injects low-rank LoRA adapters (<code>r = α = 8</code>) exclusively into attention projections under <code>L<sub>attn</sub> = 5L<sub>cam</sub> + 5L<sub>global</sub> + L<sub>tile</sub></code>.'
+      },
+      stage2: {
+        tag: 'STAGE 2 · CAMERAHEAD FT',
+        html: '<strong>Pose Refinement (Stage 2):</strong> Freezes the DINOv3 encoder, TWAA backbone, LoRA adapters, and DenseHead, fine-tuning only <code>CameraHead</code> with <code>L<sub>cam</sub></code> for accurate UHR multi-view pose calibration.'
+      }
+    },
+    '1': {
+      tag: 'STAGE 1 · UHR INPUTS',
+      html: '<strong>Native Ultra-High-Resolution Inputs:</strong> Directly ingests multi-view imagery spanning heterogeneous resolutions (e.g., <code>14144×10560</code> 14K and <code>20544×14016</code> 20K) without destructive global downscaling.'
+    },
+    '2': {
+      tag: 'STAGE 2 · ADAPTIVE TILING',
+      html: '<strong>Tile-Wise Partitioning + Global Context:</strong> Each UHR image <code>I<sub>i</sub></code> splits into adaptive overlapping tiles (<code>7×5</code> / <code>8×6</code>) paired with a downsampled global view; a shared frozen <strong>DINOv3</strong> backbone encodes both streams.'
+    },
+    '3': {
+      tag: 'STAGE 3 · SEQUENCE ASSEMBLY',
+      html: '<strong>Multi-View Token Sequence:</strong> Per-view sequence prepends <strong>1 Camera Token</strong> + <strong>16 Scene/Register Tokens</strong> (<code>S<sub>i</sub> ∈ ℝ<sup>17×C</sup></code>) before local <em>Tile Tokens</em> and the <em>Global Token</em>.'
+    },
+    '4': {
+      infer: {
+        tag: 'STAGE 4 · 19G5R TWAA',
+        html: '<strong>Tile-Wise Alternating Attention (L = 24):</strong> Runs per-view intra-tile attention, alternating cross-view between full <strong>Global Attention</strong> (19 layers) and compact <strong>Register Attention</strong> (5 layers at blocks <code>[3, 7, 10, 15, 21]</code> over <code>S<sub>1</sub>…S<sub>N</sub></code> only).'
+      },
+      stage1: {
+        tag: 'STAGE 4 · LoRA TARGET',
+        html: '<strong>LoRA-Adapted Attention Blocks:</strong> Low-rank adapters (<code>W = W<sub>0</sub> + (α/r)BA</code>, <code>r=α=8</code>) adapt multi-view attention without catastrophic forgetting of frozen dense depth priors.'
+      },
+      stage2: {
+        tag: 'STAGE 4 · FROZEN BACKBONE',
+        html: '<strong>Frozen 19G5R Features:</strong> During Stage 2, all 24 TWAA blocks and Stage-1 LoRA weights stay fixed, delivering consistent cross-view scene tokens to <code>CameraHead</code>.'
+      }
+    },
+    '5': {
+      infer: {
+        tag: 'STAGE 5 · HEADS & 3D POINTS',
+        html: '<strong>Geometry Decoding:</strong> <code>CameraHead</code> predicts multi-view extrinsics/intrinsics while frozen <code>DenseHead</code> decodes full-resolution depth maps, back-projecting into crisp, aligned <strong>3D Point Maps</strong> (drag preview box to orbit).'
+      },
+      stage1: {
+        tag: 'STAGE 5 · FROZEN DENSEHEAD',
+        html: '<strong>Preserved Dense Prior:</strong> Keeping <code>DenseHead</code> frozen in Stage 1 forces attention LoRA to align local tile geometry cleanly with global depth supervision.'
+      },
+      stage2: {
+        tag: 'STAGE 5 · CAMERAHEAD FT',
+        html: '<strong>Calibrated Extrinsics &amp; Intrinsics:</strong> Fine-tuning <code>CameraHead</code> alone sharpens relative oblique and nadir camera poses, removing multi-view ghosting in the merged 3D point cloud.'
+      }
+    }
+  };
+
+  function updateInspector() {
+    if (!inspTag || !inspText) return;
+    const entry = INSPECTOR_COPY[currentStage] || INSPECTOR_COPY.all;
+    const payload = entry.tag ? entry : (entry[currentTrain] || entry.infer);
+    inspTag.textContent = payload.tag;
+    inspText.innerHTML = payload.html;
+  }
+
+  function syncCards() {
+    methodCards.forEach((card) => {
+      const stages = (card.dataset.methodCard || '').split(',');
+      let active = false;
+      if (currentStage !== 'all') {
+        active = stages.includes(currentStage);
+      } else if (currentTrain === 'stage1') {
+        active = stages.includes('4');
+      } else if (currentTrain === 'stage2') {
+        active = stages.includes('5');
+      }
+      card.classList.toggle('is-highlighted', active);
+    });
+  }
+
+  function setLayer(idx) {
+    currentLayer = ((idx % TOTAL_LAYERS) + TOTAL_LAYERS) % TOTAL_LAYERS;
+    const isReg = REGISTER_LAYERS.has(currentLayer);
+    studio.dataset.attn = isReg ? 'register' : 'global';
+
+    if (crossTitle) {
+      crossTitle.textContent = isReg ? 'Register Attn (5R)' : 'Global Attn (19G)';
+    }
+    if (layerCaption) {
+      const num = String(currentLayer + 1).padStart(2, '0');
+      layerCaption.textContent = isReg
+        ? `Layer ${num} / 24 · Register Attn (S₁ ↔ Sₙ Only)`
+        : `Layer ${num} / 24 · Global Attention (All-View)`;
+    }
+
+    layerDotNodes.forEach(({ g, rect, isReg: nodeReg }, i) => {
+      const isCur = i === currentLayer;
+      g.classList.toggle('is-current', isCur);
+      if (isCur) {
+        rect.setAttribute('fill', nodeReg ? '#7c3aed' : '#2563eb');
+      } else {
+        rect.setAttribute('fill', nodeReg ? '#c084fc' : '#93c5fd');
+      }
+    });
+  }
+
+  const canvasWrap = document.getElementById('msCanvasWrap');
+  const STAGE_SCROLL_CENTER = { all: 0, '1': 0, '2': 0.14, '3': 0.34, '4': 0.62, '5': 1.0 };
+
+  function setStage(stage, autoPan = false) {
+    currentStage = stage;
+    studio.dataset.stage = stage;
+    stagePills.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.msStage === stage);
+    });
+    if (autoPan && canvasWrap && canvasWrap.scrollWidth > canvasWrap.clientWidth + 4) {
+      const ratio = STAGE_SCROLL_CENTER[stage] ?? 0;
+      const maxScroll = canvasWrap.scrollWidth - canvasWrap.clientWidth;
+      canvasWrap.scrollTo({ left: Math.round(maxScroll * ratio), behavior: 'smooth' });
+    }
+    updateInspector();
+    syncCards();
+  }
+
+  function setTrain(mode) {
+    currentTrain = mode;
+    studio.dataset.train = mode;
+    trainBtns.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.msTrain === mode);
+    });
+    updateInspector();
+    syncCards();
+  }
+
+  function updatePlayBtnUI() {
+    if (!playBtn) return;
+    playBtn.classList.toggle('is-active', isPlaying);
+    playBtn.setAttribute('aria-pressed', String(isPlaying));
+    playBtn.innerHTML = isPlaying
+      ? '<i class="fas fa-pause"></i><span>Pause Tour</span>'
+      : '<i class="fas fa-play"></i><span>Play Tour</span>';
+  }
+
+  function pauseTour() {
+    if (!isPlaying) return;
+    isPlaying = false;
+    updatePlayBtnUI();
+  }
+
+  function startTour() {
+    isPlaying = true;
+    tourIndex = Math.max(0, TOUR_SEQUENCE.indexOf(currentStage));
+    const now = performance.now();
+    lastLayerTick = now;
+    lastStageTick = now;
+    updatePlayBtnUI();
+  }
+
+  // Event Wiring
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.methodView;
+      if (!target || target === currentView) return;
+      currentView = target;
+      viewBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      const showInteractive = target === 'interactive';
+      studio.classList.toggle('is-hidden', !showInteractive);
+      if (staticFig) staticFig.classList.toggle('is-hidden', showInteractive);
+      if (!showInteractive) pauseTour();
+    });
   });
-  reducedMotion.addEventListener('change', applyMotionPreference);
-  applyMotionPreference();
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        pauseTour();
+      } else {
+        startTour();
+      }
+    });
+  }
+
+  stagePills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pauseTour();
+      setStage(btn.dataset.msStage || 'all', true);
+    });
+  });
+
+  svgStages.forEach((group) => {
+    group.addEventListener('click', () => {
+      const id = group.dataset.stageId;
+      if (!id) return;
+      pauseTour();
+      setStage(currentStage === id ? 'all' : id, true);
+    });
+  });
+
+  trainBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pauseTour();
+      setTrain(btn.dataset.msTrain || 'infer');
+    });
+  });
+
+  methodCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      pauseTour();
+      const ids = (card.dataset.methodCard || '').split(',');
+      const targetStage = ids[0] === '1' ? '2' : (ids[0] || 'all');
+      if (ids[0] === '5') {
+        setStage('5', true);
+      } else {
+        setStage(targetStage, true);
+      }
+    });
+  });
+
+  // Live Interactive 3D Aerial Point Map Renderer (#method3dCanvas)
+  const canvasBox = document.getElementById('ms3dBox');
+  const canvas = document.getElementById('method3dCanvas');
+  const points3D = [];
+  let yaw = 0.62;
+  let pitch = 0.64;
+  let isDragging = false;
+  let dragX = 0;
+  let dragY = 0;
+
+  function buildProceduralCityCloud() {
+    points3D.length = 0;
+    const n = 42;
+    for (let iy = 0; iy < n; iy++) {
+      for (let ix = 0; ix < n; ix++) {
+        const u = (ix / (n - 1)) * 2 - 1;
+        const v = (iy / (n - 1)) * 2 - 1;
+        const blockX = Math.floor((u + 1.1) * 3.1);
+        const blockY = Math.floor((v + 1.1) * 3.1);
+        const fx = ((u + 1.1) * 3.1) - blockX;
+        const fy = ((v + 1.1) * 3.1) - blockY;
+        const isStreet = fx < 0.17 || fy < 0.17;
+        const hill = 0.28 * Math.exp(-((u - 0.35) ** 2 + (v + 0.35) ** 2) * 3.2);
+        const roofH = isStreet ? 0 : 0.14 + 0.11 * Math.sin(blockX * 1.9 + blockY * 2.7);
+        const z = hill + roofH - 0.1;
+
+        let r = 82, g = 92, b = 108;
+        if (!isStreet && hill < 0.14) {
+          const warm = ((blockX + blockY) % 2 === 0);
+          r = warm ? 186 : 152;
+          g = warm ? 96 : 108;
+          b = warm ? 62 : 98;
+        } else if (hill >= 0.14) {
+          r = 56; g = 112; b = 62;
+        }
+        points3D.push({ x: u, y: v * 0.78, z, r, g, b });
+      }
+    }
+  }
+
+  function loadImageDataFromAssets() {
+    const rgbImg = new Image();
+    const depImg = new Image();
+    let loaded = 0;
+    let failed = false;
+
+    const tryBuildFromPixels = () => {
+      loaded += 1;
+      if (loaded < 2 || failed) return;
+      try {
+        const w = 52;
+        const h = 40;
+        const c1 = document.createElement('canvas');
+        const c2 = document.createElement('canvas');
+        c1.width = c2.width = w;
+        c1.height = c2.height = h;
+        const x1 = c1.getContext('2d');
+        const x2 = c2.getContext('2d');
+        x1.drawImage(rgbImg, 0, 0, w, h);
+        x2.drawImage(depImg, 0, 0, w, h);
+        const dRgb = x1.getImageData(0, 0, w, h).data;
+        const dDep = x2.getImageData(0, 0, w, h).data;
+
+        const nextPts = [];
+        for (let py = 0; py < h; py++) {
+          for (let px = 0; px < w; px++) {
+            const idx = (py * w + px) * 4;
+            const rr = dRgb[idx];
+            const gg = dRgb[idx + 1];
+            const bb = dRgb[idx + 2];
+            const mag = (0.36 * dDep[idx] + 0.50 * dDep[idx + 1] + 0.14 * dDep[idx + 2]) / 255;
+            nextPts.push({
+              x: (px / (w - 1)) * 2 - 1,
+              y: ((py / (h - 1)) * 2 - 1) * 0.76,
+              z: (mag - 0.42) * 0.75,
+              r: rr,
+              g: gg,
+              b: bb
+            });
+          }
+        }
+        if (nextPts.length > 500) {
+          points3D.length = 0;
+          points3D.push(...nextPts);
+        }
+      } catch (_err) {
+        // Fallback to procedural cloud cleanly on file:// origins
+      }
+    };
+
+    rgbImg.onload = tryBuildFromPixels;
+    depImg.onload = tryBuildFromPixels;
+    rgbImg.onerror = depImg.onerror = () => { failed = true; };
+    rgbImg.src = 'assets/depth/14k_disp_rgb.jpg';
+    depImg.src = 'assets/depth/14k_disp_ours.jpg';
+  }
+
+  function renderPointCloud3D() {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(200, Math.round((rect.width || 220) * dpr));
+    const targetH = Math.max(160, Math.round((rect.height || 176) * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const fov = Math.min(W, H) * 0.96;
+    const camDist = 2.65;
+
+    function project(px, py, pz) {
+      const rx = px * cy - py * sy;
+      const ry = px * sy + py * cy;
+      const rz = py * sp + pz * cp; // tilted pitch around X
+      const ty = ry * cp - pz * sp;
+      const depth = camDist - ty;
+      if (depth <= 0.2) return null;
+      const scale = fov / depth;
+      return {
+        sx: W * 0.5 + rx * scale,
+        sy: H * 0.54 - rz * scale,
+        depth,
+        scale
+      };
+    }
+
+    // Subtle ground reference grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = Math.max(1, dpr * 0.7);
+    for (let g = -1; g <= 1; g += 0.5) {
+      const a = project(g, -0.8, -0.28);
+      const b = project(g, 0.8, -0.28);
+      if (a && b) {
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      const c = project(-1, g * 0.8, -0.28);
+      const d = project(1, g * 0.8, -0.28);
+      if (c && d) {
+        ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+      }
+    }
+
+    // Back-to-front depth sort for point map
+    const projected = [];
+    for (let i = 0; i < points3D.length; i++) {
+      const p = points3D[i];
+      const rx = p.x * cy - p.y * sy;
+      const ry = p.x * sy + p.y * cy;
+      const ty = ry * cp - p.z * sp;
+      const tz = ry * sp + p.z * cp;
+      const depth = camDist - ty;
+      if (depth <= 0.3) continue;
+      const s = fov / depth;
+      projected.push({
+        sx: W * 0.5 + rx * s,
+        sy: H * 0.56 - tz * s,
+        depth,
+        size: Math.max(1.4 * dpr, (s / fov) * 3.1 * dpr),
+        color: `rgb(${p.r},${p.g},${p.b})`
+      });
+    }
+    projected.sort((a, b) => b.depth - a.depth);
+
+    for (let i = 0; i < projected.length; i++) {
+      const pt = projected[i];
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.sx - pt.size * 0.5, pt.sy - pt.size * 0.5, pt.size, pt.size);
+    }
+
+    // Hovering Camera Frustums above cloud
+    const frustums = [
+      { ox: -0.58, oy: -0.35, oz: 0.72, color: '#a855f7' },
+      { ox: 0.55, oy: 0.25, oz: 0.78, color: '#f97316' }
+    ];
+    frustums.forEach((f) => {
+      const tip = project(f.ox, f.oy, f.oz);
+      const c1 = project(f.ox - 0.14, f.oy - 0.1, f.oz - 0.22);
+      const c2 = project(f.ox + 0.14, f.oy - 0.1, f.oz - 0.22);
+      const c3 = project(f.ox + 0.14, f.oy + 0.1, f.oz - 0.22);
+      const c4 = project(f.ox - 0.14, f.oy + 0.1, f.oz - 0.22);
+      if (!tip || !c1 || !c2 || !c3 || !c4) return;
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = Math.max(1.2, dpr);
+      ctx.beginPath();
+      [c1, c2, c3, c4].forEach((c) => {
+        ctx.moveTo(tip.sx, tip.sy);
+        ctx.lineTo(c.sx, c.sy);
+      });
+      ctx.moveTo(c1.sx, c1.sy);
+      ctx.lineTo(c2.sx, c2.sy);
+      ctx.lineTo(c3.sx, c3.sy);
+      ctx.lineTo(c4.sx, c4.sy);
+      ctx.closePath();
+      ctx.stroke();
+    });
+  }
+
+  if (canvasBox) {
+    canvasBox.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragX = e.clientX;
+      dragY = e.clientY;
+      canvasBox.setPointerCapture(e.pointerId);
+    });
+    canvasBox.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragX;
+      const dy = e.clientY - dragY;
+      dragX = e.clientX;
+      dragY = e.clientY;
+      yaw += dx * 0.012;
+      pitch = Math.max(0.22, Math.min(1.28, pitch + dy * 0.01));
+    });
+    canvasBox.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      try { canvasBox.releasePointerCapture(e.pointerId); } catch (_err) {}
+    });
+    canvasBox.addEventListener('pointercancel', () => { isDragging = false; });
+  }
+
+  // Main requestAnimationFrame loop (tile scan, 24-layer stepper, tour, 3D turntable)
+  function tick(now) {
+    if (currentView === 'interactive') {
+      if (!prefersReducedMotion) {
+        if (now - lastScanTick > 360) {
+          lastScanTick = now;
+          GRID_SPECS.forEach((spec) => {
+            spec.idx = (spec.idx + 1) % (spec.cols * spec.rows);
+          });
+        }
+        GRID_SPECS.forEach((spec) => {
+          if (!spec.scan) return;
+          const cw = spec.w / spec.cols;
+          const ch = spec.h / spec.rows;
+          const tx = spec.x + (spec.idx % spec.cols) * cw;
+          const ty = spec.y + Math.floor(spec.idx / spec.cols) * ch;
+          spec.cx += (tx - spec.cx) * 0.24;
+          spec.cy += (ty - spec.cy) * 0.24;
+          spec.scan.setAttribute('x', spec.cx.toFixed(2));
+          spec.scan.setAttribute('y', spec.cy.toFixed(2));
+        });
+      }
+
+      if (isPlaying) {
+        if (now - lastLayerTick > 850) {
+          lastLayerTick = now;
+          setLayer(currentLayer + 1);
+        }
+        if (now - lastStageTick > 4000) {
+          lastStageTick = now;
+          tourIndex = (tourIndex + 1) % TOUR_SEQUENCE.length;
+          setStage(TOUR_SEQUENCE[tourIndex]);
+        }
+        if (!isDragging) {
+          yaw += 0.0085;
+        }
+      } else if (!prefersReducedMotion && !isDragging) {
+        yaw += 0.003;
+      }
+
+      renderPointCloud3D();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Initialize
+  buildTileGrids();
+  buildLayerDots();
+  buildProceduralCityCloud();
+  loadImageDataFromAssets();
+  setLayer(0);
+  setStage('all');
+  setTrain('infer');
+  updatePlayBtnUI();
+  renderPointCloud3D();
+
+  const initNow = performance.now();
+  lastLayerTick = initNow;
+  lastStageTick = initNow;
+  lastScanTick = initNow;
+  requestAnimationFrame(tick);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initMethodOverview();
   initDepthLoupe();
   initWipeSlider();
   initExtras();
+  initMethodStudio();
 });

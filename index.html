@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Source+Serif+Pro:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="static/css/style.css?v=method-overview">
+  <link rel="stylesheet" href="static/css/style.css?v=method-studio">
 </head>
 <body>
 
@@ -220,37 +220,478 @@
     <div class="container container-wide">
       <h2 class="section-title">Method Overview</h2>
       <p class="section-subtitle">
-        <em>Magnifier</em> retains the efficiency of feed-forward multi-view Transformers while preserving full native resolution cues via adaptive tiling and two-stage parameter-efficient adaptation.
+        <em>Magnifier</em> retains the efficiency of feed-forward multi-view Transformers while preserving full native resolution cues via adaptive tiling, 19G5R Tile-Wise Alternating Attention, and two-stage adaptation.
       </p>
 
-      <div class="figure-card">
-        <div class="method-playback" hidden>
-          <span id="method-step">Full architecture</span>
-          <button type="button" class="small-btn" id="method-replay" aria-controls="method-architecture">Replay animation</button>
+      <div class="control-bar">
+        <div class="tab-group" role="tablist" aria-label="Architecture view switcher">
+          <button type="button" class="tab-btn is-active" data-method-view="interactive">
+            <i class="fas fa-play-circle"></i> Interactive Architecture Flow
+          </button>
+          <button type="button" class="tab-btn" data-method-view="static">
+            <i class="fas fa-image"></i> Static Paper Diagram
+          </button>
         </div>
-        <div class="method-architecture" id="method-architecture">
-          <img src="assets/img/architecture.png" width="2400" height="877" alt="Magnifier architecture pipeline diagram">
-          <span class="method-spotlight" hidden aria-hidden="true"></span>
+      </div>
+
+      <!-- Interactive Animated Architecture Showcase -->
+      <div class="figure-card method-studio" id="methodStudio" data-stage="all" data-train="infer" data-attn="global">
+        <div class="ms-toolbar">
+          <div class="ms-controls-left">
+            <button type="button" id="msPlayBtn" class="small-btn is-active" aria-pressed="true">
+              <i class="fas fa-pause"></i><span>Pause Tour</span>
+            </button>
+            <div class="ms-stage-pills" role="tablist" aria-label="Pipeline stages">
+              <button type="button" class="ms-pill is-active" data-ms-stage="all">Overview</button>
+              <button type="button" class="ms-pill" data-ms-stage="1">1 · UHR Inputs</button>
+              <button type="button" class="ms-pill" data-ms-stage="2">2 · Tile + DINOv3</button>
+              <button type="button" class="ms-pill" data-ms-stage="3">3 · Tokens</button>
+              <button type="button" class="ms-pill" data-ms-stage="4">4 · 19G5R TWAA</button>
+              <button type="button" class="ms-pill" data-ms-stage="5">5 · Heads &amp; 3D</button>
+            </div>
+          </div>
+          <div class="ms-controls-right">
+            <span class="ms-lbl">Highlight Mode:</span>
+            <div class="ms-mode-group" role="group" aria-label="Training stage highlight">
+              <button type="button" class="ms-mode-btn is-active" data-ms-train="infer">Feed-Forward</button>
+              <button type="button" class="ms-mode-btn" data-ms-train="stage1">Stage 1 · LoRA</button>
+              <button type="button" class="ms-mode-btn" data-ms-train="stage2">Stage 2 · CamFT</button>
+            </div>
+          </div>
         </div>
+
+        <div class="ms-mobile-hint">Swipe diagram horizontally to inspect TWAA &amp; 3D Point Maps &rarr;</div>
+
+        <div class="ms-canvas-wrap" id="msCanvasWrap">
+          <div class="ms-stage-track">
+            <svg id="methodSvg" class="ms-svg" viewBox="0 0 1240 456" role="img" aria-label="Animated interactive Magnifier architecture diagram">
+            <defs>
+              <linearGradient id="msView1Grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d9622b" stop-opacity="0.2"/>
+                <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#d9622b" stop-opacity="0.25"/>
+              </linearGradient>
+              <linearGradient id="msView2Grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#15803d" stop-opacity="0.2"/>
+                <stop offset="50%" stop-color="#22c55e" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#15803d" stop-opacity="0.25"/>
+              </linearGradient>
+              <linearGradient id="msBackboneGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#eef2f6"/>
+              </linearGradient>
+              <linearGradient id="msFrustumGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="msCamHeadGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#bbf7d0"/>
+                <stop offset="100%" stop-color="#dcfce7"/>
+              </linearGradient>
+              <linearGradient id="msDepthHeadGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#bfdbfe"/>
+                <stop offset="100%" stop-color="#dbeafe"/>
+              </linearGradient>
+              <clipPath id="msClipIn1"><rect x="30" y="64" width="122" height="90" rx="6"/></clipPath>
+              <clipPath id="msClipIn2"><rect x="30" y="256" width="122" height="90" rx="6"/></clipPath>
+              <clipPath id="msClipGrid1"><rect x="202" y="54" width="120" height="86" rx="5"/></clipPath>
+              <clipPath id="msClipGrid2"><rect x="202" y="246" width="120" height="86" rx="5"/></clipPath>
+              <clipPath id="msClipGlob1"><rect x="202" y="150" width="52" height="36" rx="4"/></clipPath>
+              <clipPath id="msClipGlob2"><rect x="202" y="342" width="52" height="36" rx="4"/></clipPath>
+              <clipPath id="msClipDep1"><rect x="1084" y="154" width="60" height="44" rx="4"/></clipPath>
+              <clipPath id="msClipDep2"><rect x="1152" y="154" width="60" height="44" rx="4"/></clipPath>
+              <filter id="msSoftShadow" x="-10%" y="-10%" width="120%" height="125%">
+                <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+              </filter>
+              <filter id="msGlow">
+                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="msArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b"/>
+              </marker>
+              <marker id="msArrowWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d9622b"/>
+              </marker>
+              <marker id="msArrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#15803d"/>
+              </marker>
+            </defs>
+
+            <!-- STAGE 1: INPUT UHR IMAGES -->
+            <g class="ms-stage ms-clickable" data-stage-id="1">
+              <text x="90" y="24" text-anchor="middle" class="ms-head">Input UHR Images</text>
+              <text x="90" y="40" text-anchor="middle" class="ms-subhead">Multi-View 14K / 20K</text>
+
+              <!-- View 1 -->
+              <rect x="28" y="62" width="126" height="94" rx="8" fill="#fff" stroke="#d9622b" stroke-width="1.6" filter="url(#msSoftShadow)"/>
+              <image href="assets/depth/14k_disp_rgb.jpg" x="30" y="64" width="122" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipIn1)"/>
+              <text x="20" y="109" text-anchor="middle" transform="rotate(90 20 109)" class="ms-dim-txt">14144 × 10560</text>
+              <rect x="108" y="68" width="40" height="22" rx="4" fill="#0f172a" fill-opacity="0.86"/>
+              <text x="128" y="79" text-anchor="middle" class="ms-uhd-top">14K</text>
+              <text x="128" y="87" text-anchor="middle" class="ms-uhd-bot">ULTRA HD</text>
+              <text x="91" y="172" text-anchor="middle" class="ms-view-lbl ms-warm">View 1 (14K)</text>
+
+              <!-- Multi-view ellipsis -->
+              <g class="ms-dots">
+                <circle cx="91" cy="196" r="2.8"/><circle cx="91" cy="208" r="2.8"/><circle cx="91" cy="220" r="2.8"/>
+              </g>
+
+              <!-- View N -->
+              <rect x="28" y="254" width="126" height="94" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.6" filter="url(#msSoftShadow)"/>
+              <image href="assets/depth/20k_disp_rgb.jpg" x="30" y="256" width="122" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipIn2)"/>
+              <text x="20" y="301" text-anchor="middle" transform="rotate(90 20 301)" class="ms-dim-txt">20544 × 14016</text>
+              <rect x="108" y="260" width="40" height="22" rx="4" fill="#0f172a" fill-opacity="0.86"/>
+              <text x="128" y="271" text-anchor="middle" class="ms-uhd-top">20K</text>
+              <text x="128" y="279" text-anchor="middle" class="ms-uhd-bot">ULTRA HD</text>
+              <text x="91" y="364" text-anchor="middle" class="ms-view-lbl ms-green">View N (20K)</text>
+            </g>
+
+            <!-- Flow 1 -> 2 -->
+            <path d="M 156 109 L 190 109" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 156 109 L 190 109" class="ms-pulse ms-pulse-warm"/>
+            <path d="M 156 301 L 190 301" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 156 301 L 190 301" class="ms-pulse ms-pulse-green"/>
+
+            <!-- STAGE 2: TILE-WISE PARTITIONING & DINOv3 -->
+            <g class="ms-stage ms-clickable" data-stage-id="2">
+              <text x="275" y="24" text-anchor="middle" class="ms-head">Tile-Wise Partitioning</text>
+              <text x="275" y="40" text-anchor="middle" class="ms-subhead">Adaptive Grid + Global Context</text>
+
+              <!-- View 1 Partition Box -->
+              <rect x="194" y="48" width="136" height="144" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3" filter="url(#msSoftShadow)"/>
+              <image href="assets/depth/14k_disp_rgb.jpg" x="202" y="54" width="120" height="86" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipGrid1)"/>
+              <g id="msTileGrid1" stroke="rgba(255,255,255,0.88)" stroke-width="1.1"></g>
+              <rect id="msScan1" x="202" y="54" width="17.14" height="17.2" rx="1.5" fill="rgba(217,98,43,0.35)" stroke="#fbbf24" stroke-width="1.8" filter="url(#msGlow)"/>
+              <image href="assets/depth/14k_disp_rgb.jpg" x="202" y="150" width="52" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipGlob1)"/>
+              <rect x="202" y="150" width="52" height="36" rx="4" fill="none" stroke="#d9622b" stroke-width="1.2"/>
+              <text x="260" y="165" class="ms-tiny-lbl">Downsampled</text>
+              <text x="260" y="177" class="ms-tiny-lbl">Global Image</text>
+
+              <g class="ms-dots">
+                <circle cx="262" cy="206" r="2.6"/><circle cx="262" cy="218" r="2.6"/><circle cx="262" cy="230" r="2.6"/>
+              </g>
+
+              <!-- View N Partition Box -->
+              <rect x="194" y="240" width="136" height="144" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3" filter="url(#msSoftShadow)"/>
+              <image href="assets/depth/20k_disp_rgb.jpg" x="202" y="246" width="120" height="86" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipGrid2)"/>
+              <g id="msTileGrid2" stroke="rgba(255,255,255,0.88)" stroke-width="1.1"></g>
+              <rect id="msScan2" x="202" y="246" width="15" height="14.33" rx="1.5" fill="rgba(21,128,61,0.35)" stroke="#4ade80" stroke-width="1.8" filter="url(#msGlow)"/>
+              <image href="assets/depth/20k_disp_rgb.jpg" x="202" y="342" width="52" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipGlob2)"/>
+              <rect x="202" y="342" width="52" height="36" rx="4" fill="none" stroke="#15803d" stroke-width="1.2"/>
+              <text x="260" y="357" class="ms-tiny-lbl">Downsampled</text>
+              <text x="260" y="369" class="ms-tiny-lbl">Global Image</text>
+
+              <!-- DINOv3 Encoder Pill (encodes both tile and global streams) -->
+              <line x1="367" y1="92" x2="367" y2="360" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+              <g class="ms-dino-badge">
+                <rect x="339" y="196" width="56" height="32" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1.2" filter="url(#msSoftShadow)"/>
+                <text x="367" y="211" text-anchor="middle" class="ms-dino-title">DINOv3</text>
+                <text x="367" y="222" text-anchor="middle" class="ms-dino-sub ms-frozen-lbl">Frozen ❄</text>
+              </g>
+            </g>
+
+            <!-- Flow 2 -> 3 (DINO routes) -->
+            <path d="M 332 97 C 362 97, 368 85, 404 85" fill="none" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 332 97 C 362 97, 368 85, 404 85" fill="none" class="ms-pulse ms-pulse-warm"/>
+            <path d="M 332 168 L 404 168" fill="none" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 332 168 L 404 168" fill="none" class="ms-pulse ms-pulse-warm ms-delay-1"/>
+
+            <path d="M 332 289 C 362 289, 368 277, 404 277" fill="none" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 332 289 C 362 289, 368 277, 404 277" fill="none" class="ms-pulse ms-pulse-green"/>
+            <path d="M 332 360 L 404 360" fill="none" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 332 360 L 404 360" fill="none" class="ms-pulse ms-pulse-green ms-delay-1"/>
+
+            <!-- STAGE 3: TOKEN EXTRACTION & SEQUENCE ASSEMBLY -->
+            <g class="ms-stage ms-clickable" data-stage-id="3">
+              <text x="480" y="22" text-anchor="middle" class="ms-head">Token Sequence</text>
+              <text x="480" y="38" text-anchor="middle" class="ms-subhead">
+                <tspan fill="#7a8b00" font-weight="700">Cam</tspan> + <tspan fill="#5e0f8b" font-weight="700">16×Reg</tspan> + <tspan fill="#d9622b" font-weight="700">Tile</tspan>/<tspan fill="#15803d" font-weight="700">Glob</tspan>
+              </text>
+
+              <!-- Extracted raw View 1 tokens -->
+              <g class="ms-tok-col">
+                <rect x="408" y="64" width="16" height="16" rx="3" fill="#eeb49e" stroke="#c87d63" stroke-width="1"/>
+                <rect x="408" y="83" width="16" height="16" rx="3" fill="#eeb49e" stroke="#c87d63" stroke-width="1"/>
+                <rect x="408" y="102" width="16" height="16" rx="3" fill="#eeb49e" stroke="#c87d63" stroke-width="1"/>
+                <text x="416" y="131" text-anchor="middle" class="ms-tok-cap" fill="#c25e3c">Tile Tokens</text>
+                <rect x="408" y="158" width="16" height="16" rx="3" fill="#d9622b" stroke="#9a3412" stroke-width="1"/>
+                <text x="416" y="187" text-anchor="middle" class="ms-tok-cap" fill="#d9622b">Global</text>
+              </g>
+
+              <!-- Extracted raw View N tokens -->
+              <g class="ms-tok-col">
+                <rect x="408" y="256" width="16" height="16" rx="3" fill="#5db35d" stroke="#2f7d2f" stroke-width="1"/>
+                <rect x="408" y="275" width="16" height="16" rx="3" fill="#5db35d" stroke="#2f7d2f" stroke-width="1"/>
+                <rect x="408" y="294" width="16" height="16" rx="3" fill="#5db35d" stroke="#2f7d2f" stroke-width="1"/>
+                <text x="416" y="323" text-anchor="middle" class="ms-tok-cap" fill="#15803d">Tile Tokens</text>
+                <rect x="408" y="350" width="16" height="16" rx="3" fill="#116b14" stroke="#064e3b" stroke-width="1"/>
+                <text x="416" y="379" text-anchor="middle" class="ms-tok-cap" fill="#116b14">Global</text>
+              </g>
+
+              <path d="M 432 120 L 468 120" class="ms-wire" marker-end="url(#msArrow)"/>
+              <path d="M 432 312 L 468 312" class="ms-wire" marker-end="url(#msArrow)"/>
+
+              <!-- Assembled Stack View 1 -->
+              <g class="ms-seq-stack" filter="url(#msSoftShadow)">
+                <rect x="476" y="52" width="38" height="136" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+                <rect x="486" y="60" width="18" height="18" rx="3.5" fill="#7a8b00"/><!-- Cam -->
+                <rect x="486" y="81" width="18" height="18" rx="3.5" fill="#5e0f8b"/><!-- Reg -->
+                <rect x="486" y="102" width="18" height="18" rx="3.5" fill="#eeb49e"/><!-- T1 -->
+                <rect x="486" y="123" width="18" height="18" rx="3.5" fill="#eeb49e"/><!-- T2 -->
+                <rect x="486" y="144" width="18" height="18" rx="3.5" fill="#eeb49e"/><!-- T3 -->
+                <rect x="486" y="165" width="18" height="18" rx="3.5" fill="#d9622b"/><!-- G1 -->
+                <text x="520" y="73" class="ms-mini-tag" fill="#7a8b00">Cam</text>
+                <text x="520" y="94" class="ms-mini-tag" fill="#5e0f8b">Scene</text>
+              </g>
+
+              <g class="ms-dots">
+                <circle cx="495" cy="206" r="2.6"/><circle cx="495" cy="218" r="2.6"/><circle cx="495" cy="230" r="2.6"/>
+              </g>
+
+              <!-- Assembled Stack View N -->
+              <g class="ms-seq-stack" filter="url(#msSoftShadow)">
+                <rect x="476" y="244" width="38" height="136" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+                <rect x="486" y="252" width="18" height="18" rx="3.5" fill="#7a8b00"/>
+                <rect x="486" y="273" width="18" height="18" rx="3.5" fill="#5e0f8b"/>
+                <rect x="486" y="294" width="18" height="18" rx="3.5" fill="#5db35d"/>
+                <rect x="486" y="315" width="18" height="18" rx="3.5" fill="#5db35d"/>
+                <rect x="486" y="336" width="18" height="18" rx="3.5" fill="#5db35d"/>
+                <rect x="486" y="357" width="18" height="18" rx="3.5" fill="#116b14"/>
+              </g>
+            </g>
+
+            <!-- Flow 3 -> 4 -->
+            <path d="M 518 120 L 570 120" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 518 120 L 570 120" class="ms-pulse ms-pulse-warm"/>
+            <path d="M 518 312 L 570 312" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 518 312 L 570 312" class="ms-pulse ms-pulse-green"/>
+
+            <!-- STAGE 4: 19G5R TILE-WISE ALTERNATING ATTENTION (TWAA) -->
+            <g class="ms-stage ms-clickable" data-stage-id="4">
+              <text x="720" y="16" text-anchor="middle" class="ms-head">Tile-Wise Alternating Attention</text>
+              <text x="720" y="30" text-anchor="middle" class="ms-subhead">19 Global + 5 Register Layers (L = 24)</text>
+
+              <!-- Outer Backbone Chassis -->
+              <rect x="578" y="48" width="284" height="394" rx="16" fill="url(#msBackboneGrad)" stroke="#94a3b8" stroke-width="1.6" filter="url(#msSoftShadow)"/>
+
+              <!-- LoRA Stage 1 Overlay Badge -->
+              <g class="ms-lora-badge">
+                <rect x="646" y="39" width="148" height="19" rx="9.5" fill="#b8336a" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="720" y="51.5" text-anchor="middle" class="ms-badge-white">+ Attention LoRA (r=8, α=8)</text>
+              </g>
+
+              <!-- LEFT SUB-COL: TILE-WISE ATTENTION -->
+              <text x="642" y="75" text-anchor="middle" class="ms-col-title">Tile-Wise Attn</text>
+              <!-- Amber Capsule View 1 -->
+              <g class="ms-tile-attn-pill">
+                <rect x="602" y="84" width="80" height="128" rx="14" fill="#fef9e2" stroke="#d99b18" stroke-width="2"/>
+                <!-- Intra-view attention arcs -->
+                <path d="M 624 102 C 643 114, 643 146, 624 156" fill="none" stroke="#d99b18" stroke-width="1.2" class="ms-attn-arc"/>
+                <path d="M 624 102 C 647 120, 647 182, 624 196" fill="none" stroke="#d99b18" stroke-width="1.2" class="ms-attn-arc ms-delay-1"/>
+                <rect x="614" y="93" width="16" height="16" rx="3" fill="#7a8b00"/>
+                <rect x="614" y="112" width="16" height="16" rx="3" fill="#5e0f8b"/>
+                <rect x="614" y="131" width="16" height="16" rx="3" fill="#eeb49e"/>
+                <rect x="614" y="150" width="16" height="16" rx="3" fill="#eeb49e"/>
+                <rect x="614" y="169" width="16" height="16" rx="3" fill="#eeb49e"/>
+                <rect x="614" y="188" width="16" height="16" rx="3" fill="#d9622b"/>
+                <rect x="642" y="137" width="33" height="27" rx="4" fill="#fef9e2" fill-opacity="0.92"/>
+                <text x="658" y="148" text-anchor="middle" class="ms-inner-lbl" fill="#9a6700">qkv</text>
+                <text x="658" y="160" text-anchor="middle" class="ms-inner-lbl" fill="#9a6700">+LoRA</text>
+              </g>
+
+              <g class="ms-dots">
+                <circle cx="642" cy="222" r="2.2"/><circle cx="642" cy="231" r="2.2"/>
+              </g>
+
+              <!-- Amber Capsule View N -->
+              <g class="ms-tile-attn-pill">
+                <rect x="602" y="241" width="80" height="128" rx="14" fill="#fef9e2" stroke="#d99b18" stroke-width="2"/>
+                <path d="M 624 259 C 668 269, 668 305, 624 313" fill="none" stroke="#d99b18" stroke-width="1.2" class="ms-attn-arc"/>
+                <path d="M 624 259 C 676 273, 676 341, 624 353" fill="none" stroke="#d99b18" stroke-width="1.2" class="ms-attn-arc ms-delay-1"/>
+                <rect x="614" y="250" width="16" height="16" rx="3" fill="#7a8b00"/>
+                <rect x="614" y="269" width="16" height="16" rx="3" fill="#5e0f8b"/>
+                <rect x="614" y="288" width="16" height="16" rx="3" fill="#5db35d"/>
+                <rect x="614" y="307" width="16" height="16" rx="3" fill="#5db35d"/>
+                <rect x="614" y="326" width="16" height="16" rx="3" fill="#5db35d"/>
+                <rect x="614" y="345" width="16" height="16" rx="3" fill="#116b14"/>
+              </g>
+
+              <!-- Internal TWAA arrow -->
+              <path d="M 686 226 L 722 226" class="ms-wire" marker-end="url(#msArrow)"/>
+              <path d="M 686 226 L 722 226" class="ms-pulse ms-pulse-blue"/>
+
+              <!-- RIGHT SUB-COL: GLOBAL (19G) OR REGISTER (5R) ATTENTION -->
+              <text x="786" y="75" text-anchor="middle" class="ms-col-title" id="msCrossTitle">Global Attn (19G)</text>
+              <!-- Global Capsule (all tokens concatenated) -->
+              <g class="ms-global-attn-pill">
+                <rect x="730" y="84" width="112" height="226" rx="16" fill="#e8f2fc" stroke="#3b82f6" stroke-width="2"/>
+                <path d="M 754 124 C 781 154, 781 238, 754 274" fill="none" stroke="#3b82f6" stroke-width="1.4" class="ms-attn-arc"/>
+                <path d="M 754 176 C 786 196, 786 248, 754 292" fill="none" stroke="#2563eb" stroke-width="1.3" class="ms-attn-arc ms-delay-1"/>
+                <!-- View 1 tokens inside Global -->
+                <rect x="742" y="92" width="14" height="14" rx="2.5" fill="#7a8b00"/>
+                <rect x="742" y="109" width="14" height="14" rx="2.5" fill="#5e0f8b"/>
+                <rect x="742" y="126" width="14" height="14" rx="2.5" fill="#eeb49e"/>
+                <rect x="742" y="143" width="14" height="14" rx="2.5" fill="#eeb49e"/>
+                <rect x="742" y="160" width="14" height="14" rx="2.5" fill="#eeb49e"/>
+                <rect x="742" y="177" width="14" height="14" rx="2.5" fill="#d9622b"/>
+                <circle cx="749" cy="199" r="1.8" fill="#334155"/><circle cx="749" cy="206" r="1.8" fill="#334155"/>
+                <!-- View N tokens inside Global -->
+                <rect x="742" y="213" width="14" height="14" rx="2.5" fill="#7a8b00"/>
+                <rect x="742" y="230" width="14" height="14" rx="2.5" fill="#5e0f8b"/>
+                <rect x="742" y="247" width="14" height="14" rx="2.5" fill="#5db35d"/>
+                <rect x="742" y="264" width="14" height="14" rx="2.5" fill="#5db35d"/>
+                <rect x="742" y="281" width="14" height="14" rx="2.5" fill="#5db35d"/>
+                <rect x="742" y="298" width="14" height="14" rx="2.5" fill="#116b14" opacity="0.01"/><!-- spacing helper -->
+                <rect x="742" y="293" width="14" height="12" rx="2.5" fill="#116b14"/>
+                <rect x="780" y="174" width="50" height="29" rx="5" fill="#e8f2fc" fill-opacity="0.92"/>
+                <text x="805" y="186" text-anchor="middle" class="ms-inner-lbl" fill="#1d4ed8">All-View</text>
+                <text x="805" y="198" text-anchor="middle" class="ms-inner-lbl" fill="#1d4ed8">Global</text>
+              </g>
+
+              <text x="786" y="324" text-anchor="middle" class="ms-or-lbl">OR · Register (5R)</text>
+
+              <!-- Register Capsule (only Special/Scene tokens cross-attend!) -->
+              <g class="ms-reg-attn-pill">
+                <rect x="744" y="330" width="84" height="44" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
+                <rect x="758" y="344" width="14" height="14" rx="3" fill="#7a8b00"/>
+                <rect x="777" y="344" width="14" height="14" rx="3" fill="#5e0f8b"/>
+                <path d="M 784 344 C 792 335, 800 335, 806 344" fill="none" stroke="#7c3aed" stroke-width="1.4" class="ms-attn-arc"/>
+                <rect x="799" y="344" width="14" height="14" rx="3" fill="#5e0f8b"/>
+                <text x="786" y="368" text-anchor="middle" class="ms-inner-lbl" fill="#5b21b6">S₁ ↔ Sₙ Only</text>
+              </g>
+
+              <!-- Interactive 24-Layer Stepper Strip -->
+              <text x="720" y="391" text-anchor="middle" class="ms-layer-cap" id="msLayerCaption">Layer 01 / 24 · Global Attention (Click any layer)</text>
+              <g id="msLayerDots"></g>
+            </g>
+
+            <!-- Flow 4 -> 5 -->
+            <!-- Top Camera branch -->
+            <path d="M 862 110 L 908 110" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 862 110 L 908 110" class="ms-pulse ms-pulse-olive"/>
+            <!-- Mid Depth branch -->
+            <path d="M 862 200 L 908 200" class="ms-wire" marker-end="url(#msArrow)"/>
+            <path d="M 862 200 L 908 200" class="ms-pulse ms-pulse-warm"/>
+
+            <!-- STAGE 5: PREDICTION HEADS & OUTPUTS -->
+            <g class="ms-stage ms-clickable" data-stage-id="5">
+              <text x="1050" y="22" text-anchor="middle" class="ms-head">Decoding Heads &amp; 3D Outputs</text>
+              <text x="1050" y="38" text-anchor="middle" class="ms-subhead">Camera Poses + UHR Depth → 3D Point Maps</text>
+
+              <!-- Top Branch: Camera Head -> Camera Poses -->
+              <g class="ms-cam-branch">
+                <rect x="912" y="102" width="14" height="14" rx="2.5" fill="#7a8b00"/>
+                <rect x="929" y="102" width="14" height="14" rx="2.5" fill="#7a8b00"/>
+                <circle cx="949" cy="109" r="1.7" fill="#475569"/><circle cx="956" cy="109" r="1.7" fill="#475569"/>
+                <path d="M 962 109 L 984 109" class="ms-wire" marker-end="url(#msArrow)"/>
+                <!-- Camera Head Trapezoid -->
+                <polygon points="988,82 1054,93 1054,125 988,136" fill="url(#msCamHeadGrad)" stroke="#16a34a" stroke-width="1.6" filter="url(#msSoftShadow)"/>
+                <text x="1021" y="108" text-anchor="middle" class="ms-trapezoid-txt" fill="#14532d">Camera</text>
+                <text x="1021" y="119" text-anchor="middle" class="ms-trapezoid-txt" fill="#14532d">Head</text>
+                <text x="1021" y="149" text-anchor="middle" class="ms-ft-lbl">Stage-2 FT</text>
+                <path d="M 1056 109 L 1084 109" class="ms-wire" marker-end="url(#msArrow)"/>
+                <!-- Animated 3D Camera Frustums -->
+                <g class="ms-frustum-group" filter="url(#msSoftShadow)">
+                  <rect x="1086" y="72" width="126" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                  <!-- Left frustum -->
+                  <g class="ms-frustum-1" stroke="url(#msFrustumGrad)" stroke-width="1.8" fill="rgba(124,58,237,0.08)">
+                    <polygon points="1102,94 1134,84 1140,114 1106,118"/>
+                    <line x1="1120" y1="126" x2="1102" y2="94"/>
+                    <line x1="1120" y1="126" x2="1134" y2="84"/>
+                    <line x1="1120" y1="126" x2="1140" y2="114"/>
+                    <line x1="1120" y1="126" x2="1106" y2="118"/>
+                  </g>
+                  <!-- Right frustum -->
+                  <g class="ms-frustum-2" stroke="url(#msFrustumGrad)" stroke-width="1.8" fill="rgba(234,88,12,0.08)">
+                    <polygon points="1156,88 1192,90 1188,120 1152,114"/>
+                    <line x1="1172" y1="127" x2="1156" y2="88"/>
+                    <line x1="1172" y1="127" x2="1192" y2="90"/>
+                    <line x1="1172" y1="127" x2="1188" y2="120"/>
+                    <line x1="1172" y1="127" x2="1152" y2="114"/>
+                  </g>
+                  <text x="1149" y="146" text-anchor="middle" class="ms-out-lbl">Camera Poses</text>
+                </g>
+              </g>
+
+              <!-- Middle Branch: Depth Head -> Depth Maps -->
+              <g class="ms-depth-branch">
+                <!-- View 1 depth tokens -->
+                <rect x="908" y="168" width="12" height="12" rx="2.5" fill="#eeb49e"/>
+                <rect x="922" y="168" width="12" height="12" rx="2.5" fill="#eeb49e"/>
+                <rect x="936" y="168" width="12" height="12" rx="2.5" fill="#eeb49e"/>
+                <rect x="950" y="168" width="12" height="12" rx="2.5" fill="#d9622b"/>
+                <circle cx="928" cy="190" r="1.6" fill="#475569"/><circle cx="935" cy="190" r="1.6" fill="#475569"/><circle cx="942" cy="190" r="1.6" fill="#475569"/>
+                <!-- View N depth tokens -->
+                <rect x="908" y="198" width="12" height="12" rx="2.5" fill="#5db35d"/>
+                <rect x="922" y="198" width="12" height="12" rx="2.5" fill="#5db35d"/>
+                <rect x="936" y="198" width="12" height="12" rx="2.5" fill="#5db35d"/>
+                <rect x="950" y="198" width="12" height="12" rx="2.5" fill="#116b14"/>
+                <path d="M 966 190 L 984 190" class="ms-wire" marker-end="url(#msArrow)"/>
+                <!-- Depth Head Trapezoid -->
+                <polygon points="988,162 1054,173 1054,207 988,218" fill="url(#msDepthHeadGrad)" stroke="#3b82f6" stroke-width="1.6" filter="url(#msSoftShadow)"/>
+                <text x="1021" y="188" text-anchor="middle" class="ms-trapezoid-txt" fill="#1e3a8a">Dense</text>
+                <text x="1021" y="199" text-anchor="middle" class="ms-trapezoid-txt" fill="#1e3a8a">Head</text>
+                <text x="1021" y="231" text-anchor="middle" class="ms-frozen-lbl">Frozen ❄</text>
+                <path d="M 1056 190 L 1080 190" class="ms-wire" marker-end="url(#msArrow)"/>
+
+                <!-- Depth Map Thumbnails -->
+                <rect x="1082" y="152" width="132" height="48" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#msSoftShadow)"/>
+                <image href="assets/depth/14k_disp_ours.jpg" x="1084" y="154" width="60" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipDep1)"/>
+                <image href="assets/depth/20k_disp_ours.jpg" x="1152" y="154" width="60" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#msClipDep2)"/>
+                <text x="1148" y="213" text-anchor="middle" class="ms-out-lbl">UHR Depth Maps</text>
+              </g>
+
+              <!-- Routing lines into Point Map Box -->
+              <path d="M 1212 104 L 1228 104 L 1228 336 L 1196 336" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#msArrow)"/>
+              <path d="M 1212 104 L 1228 104 L 1228 336 L 1196 336" fill="none" class="ms-pulse ms-pulse-olive"/>
+              <path d="M 1148 218 L 1148 242" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#msArrow)"/>
+
+              <!-- Point Maps Container (Canvas overlays cleanly inside this bbox!) -->
+              <rect x="974" y="246" width="218" height="176" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 3" filter="url(#msSoftShadow)"/>
+              <text x="1083" y="438" text-anchor="middle" class="ms-out-lbl">Accurate 3D Point Maps (Drag to Orbit)</text>
+            </g>
+          </svg>
+
+          <!-- Interactive 3D Canvas Overlay aligned inside Point Maps SVG Box (x:974..1192, y:246..422 of 1240x456) -->
+          <div class="ms-3d-overlay" id="ms3dBox">
+            <canvas id="method3dCanvas" width="320" height="258" aria-label="Interactive rotating 3D Aerial Point Map preview"></canvas>
+            <div class="ms-3d-badge">Live 3D Reprojection</div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Synchronized Stage Explanation Strip -->
+        <div class="ms-inspector" id="msInspector">
+          <div class="ms-insp-tag" id="msInspTag">PIPELINE OVERVIEW</div>
+          <div class="ms-insp-text" id="msInspText">
+            <strong>Feed-Forward UHR 3D Reconstruction:</strong> Multi-view 14K/20K imagery splits into adaptive local tiles paired with downsampled global views, exchanging fine local detail and cross-view geometry through <strong>19 Global + 5 Register</strong> TWAA layers.
+          </div>
+        </div>
+      </div>
+
+      <!-- Static Paper Architecture Card (Toggleable) -->
+      <div class="figure-card is-hidden" id="methodStaticFigure">
+        <img src="assets/img/architecture.png" alt="Magnifier architecture pipeline diagram">
         <p class="figure-caption">
           <strong>Overview of the <em>Magnifier</em> architecture.</strong> Each ultra-high-resolution input image (e.g., 14K or 20K) is adaptively partitioned into local tiles paired with a downsampled global image, both encoded by DINOv3. Combined with learnable camera and scene tokens, these representations pass through $L=24$ layers of <em>tile-wise alternating attention</em> (TWAA), alternating between per-image <em>tile-wise attention</em> and cross-view <em>global</em> (19 layers) or <em>register attention</em> (5 layers). Finally, the fine-tuned camera head and frozen dense head decode camera poses and full-resolution depth maps to reconstruct accurate 3D point maps.
         </p>
       </div>
 
       <div class="method-grid">
-        <div class="method-card">
+        <div class="method-card is-active" data-method-card="1,2,3">
           <h3>1. Tile-Wise Partitioning</h3>
           <p>
             Each native UHR image $I_i$ is partitioned into $K_i$ local tiles $\{I_{ik}^t\}_{k=1}^{K_i}$ alongside a downsampled global view. A shared DINOv3 encoder embeds both into patch tokens, prepended with 1 camera token and 16 scene/register tokens $S_i \in \mathbb{R}^{17\times C}$.
           </p>
         </div>
-        <div class="method-card">
+        <div class="method-card" data-method-card="4">
           <h3>2. 19G5R TWAA Backbone</h3>
           <p>
             Each layer runs per-image tile–special attention $\mathcal{F}_\ell$, followed cross-view by either full <strong>Global Attention</strong> ($\ell \in \mathcal{L}_{\mathrm{global}}$, 19 layers over special, global, and tile tokens) or lightweight <strong>Register Attention</strong> ($\ell \in \mathcal{L}_{\mathrm{register}}$, 5 layers over $S_1 \ldots S_N$ only).
           </p>
         </div>
-        <div class="method-card">
+        <div class="method-card" data-method-card="5">
           <h3>3. Two-Stage Adaptation</h3>
           <p>
             <strong>Stage 1</strong> optimizes attention LoRA ($W = W_0 + \frac{\alpha}{r}BA$, $r=\alpha=8$) under $\mathcal{L}_{\mathrm{attn}} = 5\mathcal{L}_{\mathrm{cam}} + 5\mathcal{L}_{\mathrm{global}} + \mathcal{L}_{\mathrm{tile}}$. <strong>Stage 2</strong> freezes the backbone, LoRA, and DenseHead, fine-tuning only CameraHead with $\mathcal{L}_{\mathrm{cam}}$.
@@ -390,6 +831,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
-<script src="static/js/main.js?v=method-overview"></script>
+<script src="static/js/main.js?v=method-studio"></script>
 </body>
 </html>
